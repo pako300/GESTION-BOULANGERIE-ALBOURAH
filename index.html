@@ -2505,7 +2505,7 @@ d.style.cssText="position:fixed;inset:0;z-index:10001;background:rgba(43,13,5,.9
 d.innerHTML='<div style="background:#fff8ec;border:3px solid #d9a441;border-radius:26px;padding:26px;width:100%;max-width:420px;text-align:center;box-sizing:border-box">'
 +'<h1 style="margin:0 0 12px;color:#a30014;font-size:27px">'+(a.type==="essai"?"Essai gratuit terminé":"Abonnement expiré")+'</h1>'
 +'<p style="color:#5b4636;font-weight:700;font-size:17px;line-height:1.5">'
-+(profil.role!=="patron"?"Contactez votre patron pour renouveler l'abonnement de cette boulangerie.":a.type==="essai"?"Votre semaine d'essai gratuit est terminée. Contactez Albourah pour continuer à utiliser le logiciel.":"Contactez Albourah pour renouveler votre abonnement et continuer à utiliser le logiciel.")
++(profil.role!=="patron"?"Contactez votre patron pour renouveler l'abonnement de cette boulangerie.":a.type==="essai"?"Votre semaine d'essai gratuit est terminée. Contactez le Service Technique pour continuer à utiliser le logiciel.":"Contactez le Service Technique pour renouveler votre abonnement et continuer à utiliser le logiciel.")
 +'</p><p style="color:#5b4636;font-weight:600">Vos données sont conservées.</p>'
 +(profil.role==="patron"?'<button id="btnPayer" style="margin-top:14px;padding:15px 22px;border:0;border-radius:14px;background:#1d7a3a;color:#fff;font-size:17px;font-weight:900;cursor:pointer;width:100%">Payer '+(a.installation_payee?'10 000':'50 000')+' FCFA par Wave</button>'
 +'<p style="color:#5b4636;font-weight:600;font-size:14px">'+(a.installation_payee?'Abonnement 1 mois':'Installation : premier mois offert, toutes vos boulangeries activées')+'</p>'
