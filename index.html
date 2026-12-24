@@ -2546,9 +2546,16 @@ let type=btn.dataset.abo;let fin=new Date();
 if(type==="essai")fin.setDate(fin.getDate()+7);
 else if(type==="payant")fin.setMonth(fin.getMonth()+1);
 else fin.setDate(fin.getDate()-10);
-let valeur={boulangerie_id:btn.dataset.id,client_id:btn.dataset.client||null,type:type==="bloquer"?"payant":type,montant:10000,date_fin:fin.toISOString().slice(0,10)};
 btn.textContent="...";
-try{try{await api("/rest/v1/abonnements?boulangerie_id=eq."+btn.dataset.id,{method:"DELETE"})}catch(e){}await api("/rest/v1/abonnements",{method:"POST",body:JSON.stringify(valeur)});
+try{
+let dejaInstalle=abos.some(a=>a.client_id&&btn.dataset.client&&a.client_id===btn.dataset.client&&a.installation_payee);
+let cibles=(type==="payant"&&btn.dataset.client&&!dejaInstalle)?bouls.filter(b=>b.client_id===btn.dataset.client):bouls.filter(b=>b.id===btn.dataset.id);
+for(let b of cibles){
+let ancien=parId[b.id];
+let valeur={boulangerie_id:b.id,client_id:b.client_id||null,type:type==="bloquer"?"payant":type,montant:10000,date_fin:fin.toISOString().slice(0,10),installation_payee:type==="payant"?true:!!(ancien&&ancien.installation_payee)};
+try{await api("/rest/v1/abonnements?boulangerie_id=eq."+b.id,{method:"DELETE"})}catch(e){}
+await api("/rest/v1/abonnements",{method:"POST",body:JSON.stringify(valeur)});
+}
 d.remove();ecranAbonnements()}catch(e){btn.textContent="Erreur, réessayer"}})}
 
 const vraiFetch=window.fetch.bind(window);
