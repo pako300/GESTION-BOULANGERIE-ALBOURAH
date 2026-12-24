@@ -2494,7 +2494,7 @@ if(monEmail()==="patron@adiouma.sn")return;
 let boul=boulangeries.find(x=>x.id===boulId);if(!boul)return;
 let debut=new Date();let fin7=new Date();fin7.setDate(fin7.getDate()+7);
 let fmt=d=>d.toISOString().slice(0,10);
-try{await api("/rest/v1/abonnements",{method:"POST",body:JSON.stringify({client_id:boul.client_id||null,boulangerie_id:boulId,type:"essai",date_debut:fmt(debut),date_fin:fmt(fin7)})})}catch(e){return}
+try{await api("/rest/v1/rpc/demarrer_essai",{method:"POST",body:JSON.stringify({p_boulangerie_id:boulId})})}catch(e){return}
 rows=await api("/rest/v1/abonnements?select=*&boulangerie_id=eq."+boulId);
 if(!rows.length)return}
 rows.sort((x,y)=>String(x.date_fin).localeCompare(String(y.date_fin)));let a=rows[0];
