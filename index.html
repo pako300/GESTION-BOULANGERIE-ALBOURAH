@@ -2388,7 +2388,7 @@ function ecranInscription(type){
   if(!nom){msg.textContent="Écrivez votre nom";return}
   if(tel.length!==9){msg.textContent="Numéro incorrect : 9 chiffres, ex 771234567";return}
   if(mdp.length<6){msg.textContent="Mot de passe : 6 caractères minimum";return}
-  let email=tel+"@clients.adiouma.sn";
+  let email="tel"+tel+".adiouma@gmail.com";
   let btn=document.getElementById("ins_btn");btn.disabled=true;btn.textContent="Création du compte...";
   try{
    let r=await api("/auth/v1/signup",{method:"POST",body:JSON.stringify({email:email,password:mdp})});
@@ -2433,7 +2433,7 @@ d.innerHTML='<div style="background:#fffaf0;border:3px solid #d9a441;border-radi
 +'</div>';
 document.body.appendChild(d);
 document.getElementById("c_oeil").onclick=()=>{let m=document.getElementById("c_mdp");m.type=m.type==="password"?"text":"password"};
-async function connecter(){let e=document.getElementById("c_email").value.trim().toLowerCase();let chiffres=e.replace(/[^0-9]/g,"");if(chiffres.length>=9&&chiffres.length===e.replace(/[ +]/g,"").length)e=telVersEmail(e)+"@clients.adiouma.sn";else if(e&&!e.includes("@"))e=e+"@albourah.sn";
+async function connecter(){let e=document.getElementById("c_email").value.trim().toLowerCase();let chiffres=e.replace(/[^0-9]/g,"");if(chiffres.length>=9&&chiffres.length===e.replace(/[ +]/g,"").length)e="tel"+telVersEmail(e)+".adiouma@gmail.com";else if(e&&!e.includes("@"))e=e+"@albourah.sn";
 let btn=document.getElementById("c_btn");btn.disabled=true;btn.textContent="Connexion...";
 try{S=await api("/auth/v1/token?grant_type=password",{method:"POST",
 body:JSON.stringify({email:e,password:document.getElementById("c_mdp").value})});
