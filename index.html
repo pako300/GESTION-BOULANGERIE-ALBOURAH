@@ -2356,7 +2356,7 @@ b.innerHTML="<strong>"+profil.nom+"</strong>"+sel+'<button id="btnDeco" style="m
 document.body.prepend(b);
 let s=document.getElementById("selBoul");if(s)s.onchange=()=>{localStorage.setItem("adiouma_boul",s.value);location.reload()};
 document.getElementById("btnDeco").onclick=()=>{localStorage.removeItem("adiouma");localStorage.removeItem("adiouma_boul");location.reload()}}
-async function demarrer(){let p=await api("/rest/v1/profils?select=*");if(!p.length)throw new Error("Profil introuvable");
+async function demarrer(){let p=await api("/rest/v1/profils?select=*&id=eq."+S.user.id);if(!p.length)throw new Error("Profil introuvable");
 profil=p[0];boulangeries=await api("/rest/v1/boulangeries?select=*&order=nom");if(profil.client_id)boulangeries=boulangeries.filter(x=>x.client_id===profil.client_id);
 if(profil.role!=="patron")boulId=profil.boulangerie_id;
 else if(!boulangeries.find(x=>x.id===boulId))boulId=boulangeries[0].id;
