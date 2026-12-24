@@ -2354,7 +2354,7 @@ b.id="barreHaut";b.style.cssText="position:sticky;top:0;z-index:9999;background:
 let sel="";
 if(profil.role==="patron")sel='<select id="selBoul" style="padding:9px 12px;border-radius:8px;font-size:16px;font-weight:700;background:#4a1408;color:#ffe9c9;border:2px solid #e8a33d">'+boulangeries.map(x=>'<option style="color:#241a12;background:#fff" value="'+x.id+'"'+(x.id===boulId?" selected":"")+">"+x.nom+"</option>").join("")+"</select>";
 else sel="<strong>"+(boulangeries.find(x=>x.id===boulId)||{}).nom+"</strong>";
-b.innerHTML="<strong>"+profil.nom+"</strong>"+sel+(profil.role==="patron"&&monEmail()!=="patron@adiouma.sn"?'<button id="btnAjoutBoul" style="padding:8px 12px;border:0;border-radius:8px;background:#1d7a3a;color:#fff;font-weight:700;cursor:pointer">+ Boulangerie</button><button id="btnCodes" style="padding:8px 12px;border:0;border-radius:8px;background:#e8a33d;color:#2b0d05;font-weight:700;cursor:pointer">Codes gérants</button>':'')+(monEmail()==="patron@adiouma.sn"?'<button id="btnAbo" style="padding:8px 12px;border:0;border-radius:8px;background:#1d7a3a;color:#fff;font-weight:700;cursor:pointer">Abonnements</button>':'')+'<button id="btnDeco" style="margin-left:auto;padding:8px 12px;border:0;border-radius:8px;background:#e8a33d;font-weight:700;cursor:pointer">Déconnexion</button>';
+b.innerHTML="<strong>"+profil.nom+"</strong>"+sel+(profil.role==="patron"&&monEmail()!=="patron@adiouma.sn"?'<button id="btnAjoutBoul" style="padding:8px 12px;border:0;border-radius:8px;background:#1d7a3a;color:#fff;font-weight:700;cursor:pointer">+ Boulangerie</button>':'')+(profil.role==="patron"?'<button id="btnCodes" style="padding:8px 12px;border:0;border-radius:8px;background:#e8a33d;color:#2b0d05;font-weight:700;cursor:pointer">Codes gérants</button>':'')+(monEmail()==="patron@adiouma.sn"?'<button id="btnAbo" style="padding:8px 12px;border:0;border-radius:8px;background:#1d7a3a;color:#fff;font-weight:700;cursor:pointer">Abonnements</button>':'')+'<button id="btnDeco" style="margin-left:auto;padding:8px 12px;border:0;border-radius:8px;background:#e8a33d;font-weight:700;cursor:pointer">Déconnexion</button>';
 document.body.prepend(b);
 let s=document.getElementById("selBoul");if(s)s.onchange=()=>{localStorage.setItem("adiouma_boul",s.value);location.reload()};
 let ba=document.getElementById("btnAbo");if(ba)ba.onclick=ecranAbonnements;let bb=document.getElementById("btnAjoutBoul");if(bb)bb.onclick=ajouterBoulangerie;let bc=document.getElementById("btnCodes");if(bc)bc.onclick=voirCodesGerants;
@@ -2413,7 +2413,52 @@ async function ajouterBoulangerie(){
  catch(e){alert("Erreur : "+e.message)}
 }
 function voirCodesGerants(){
- alert(boulangeries.map(b=>b.nom+" : "+(b.code_invitation||"pas de code")).join("\n")+"\n\nDonnez à chaque gérant le code de sa boulangerie.");
+let old=document.getElementById("codesGerants");if(old)old.remove();
+let d=document.createElement("div");d.id="codesGerants";
+d.style.cssText="position:fixed;inset:0;z-index:10004;background:rgba(43,13,5,.97);overflow:auto;padding:14px;font-family:system-ui;box-sizing:border-box";
+let cartes=boulangeries.map(b=>{
+let code=b.code_invitation||"";
+return '<div style="background:#fff;border:2px solid #e8c98a;border-radius:18px;padding:16px;margin:12px 0;text-align:left">'
++'<div style="font-size:18px;font-weight:900;color:#4a1408">'+esc(b.nom)+'</div>'
++'<div style="margin:12px 0;padding:14px;border:2px dashed #d9a441;border-radius:14px;background:#fff8ec;text-align:center;font-family:ui-monospace,monospace;font-size:24px;font-weight:900;letter-spacing:2px;color:#a30014;word-break:break-all">'+esc(code||"Pas de code")+'</div>'
++'<div style="display:flex;gap:8px;flex-wrap:wrap">'
++'<button data-act="code" data-id="'+b.id+'" style="flex:1;min-width:130px;padding:12px;border:0;border-radius:12px;background:#1d7a3a;color:#fff;font-weight:900;cursor:pointer">Copier le code</button>'
++'<button data-act="message" data-id="'+b.id+'" style="flex:1;min-width:130px;padding:12px;border:0;border-radius:12px;background:#25D366;color:#fff;font-weight:900;cursor:pointer">Copier le message</button>'
++'<button data-act="regen" data-id="'+b.id+'" style="flex:1;min-width:130px;padding:12px;border:0;border-radius:12px;background:#fff;color:#a30014;border:2px solid #a30014;font-weight:900;cursor:pointer">Régénérer</button>'
++'</div></div>'}).join("");
+d.innerHTML='<div style="background:#fff8ec;border:3px solid #d9a441;border-radius:26px;padding:22px 18px;max-width:560px;margin:0 auto;box-sizing:border-box;text-align:center">'
++'<div style="font-size:13px;font-weight:900;letter-spacing:3px;color:#b07d1e">GESTION BOULANGERIE</div>'
++'<h1 style="margin:8px 0 6px;color:#a30014;font-size:26px">Codes d\'invitation des gérants</h1>'
++'<p style="margin:0;color:#5b4636;font-weight:700;line-height:1.5">Donnez à chaque gérant le code de sa boulangerie. Il créera son compte avec son numéro de téléphone.<br>Régénérer remplace l\'ancien code : il ne marchera plus.</p>'
++cartes
++'<button id="codesFermer" style="width:100%;margin-top:8px;padding:14px;border:0;border-radius:14px;background:#a30014;color:#fff;font-size:17px;font-weight:900;cursor:pointer">Fermer</button></div>';
+document.body.appendChild(d);
+document.getElementById("codesFermer").onclick=()=>d.remove();
+async function copier(texte,btn){
+try{await navigator.clipboard.writeText(texte)}
+catch(e){let t=document.createElement("textarea");t.value=texte;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}
+let avant=btn.textContent;btn.textContent="Copié";setTimeout(()=>btn.textContent=avant,1500);
+}
+d.querySelectorAll("[data-act]").forEach(btn=>btn.onclick=async()=>{
+let b=boulangeries.find(x=>x.id===btn.dataset.id);if(!b)return;
+if(btn.dataset.act==="code"){copier(b.code_invitation||"",btn);return}
+if(btn.dataset.act==="message"){
+let msg="Bonjour,\n\nVoici votre accès gérant pour "+b.nom+".\n\nApplication : "+location.origin+"\nCode d'invitation : "+(b.code_invitation||"")+"\n\n1. Ouvrez le lien\n2. Appuyez sur : Je suis gérant, j'ai un code\n3. Écrivez votre nom, votre numéro de téléphone et choisissez un mot de passe\n4. Écrivez le code d'invitation ci-dessus\n5. Appuyez sur : CRÉER MON COMPTE\n\nEnsuite, vous vous reconnecterez avec votre numéro de téléphone et votre mot de passe.\n\nLe Service Technique";
+copier(msg,btn);return}
+if(btn.dataset.act==="regen"){
+if(!confirm("Régénérer le code de "+b.nom+" ?\nL'ancien code ne marchera plus."))return;
+let mots=String(b.nom||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z ]/g," ").split(/\s+/).filter(x=>x&&x!=="BOULANGERIE");
+let prefixe=(mots[0]||"GERANT").slice(0,8);
+let caracteres="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let suffixe="";
+for(let i=0;i<6;i++)suffixe+=caracteres[Math.floor(Math.random()*caracteres.length)];
+let nouveau=prefixe+"-"+suffixe;
+btn.textContent="...";btn.disabled=true;
+try{
+await api("/rest/v1/boulangeries?id=eq."+b.id,{method:"PATCH",body:JSON.stringify({code_invitation:nouveau})});
+b.code_invitation=nouveau;voirCodesGerants();
+}catch(e){btn.disabled=false;btn.textContent="Régénérer";alert("Régénération impossible : "+e.message)}
+}
+});
 }
 
 function ecranConnexion(){let d=document.createElement("div");d.id="connexion";
