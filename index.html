@@ -2343,7 +2343,7 @@ let S=JSON.parse(localStorage.getItem("adiouma")||"null"),profil=null,boulangeri
 let pretResolve;const pret=new Promise(r=>pretResolve=r);
 async function api(p,o={}){let h={apikey:K,"Content-Type":"application/json",...(o.headers||{})};if(S)h.Authorization="Bearer "+S.access_token;
 let r=await fetch(U+p,{...o,headers:h});let t=await r.text(),d=null;try{d=t?JSON.parse(t):null}catch(e){}
-if(!r.ok)throw new Error((d&&(d.message||d.error_description))||"Erreur");return d}
+if(!r.ok)throw new Error((d&&(d.message||d.msg||d.error_description||d.error||d.hint||d.details))||("Erreur "+r.status));return d}
 
 function esc(x){return String(x??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function telechargerPDF(){window.print()}
