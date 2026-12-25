@@ -2543,6 +2543,7 @@ try{await api("/rest/v1/rpc/demarrer_essai",{method:"POST",body:JSON.stringify({
 rows=await api("/rest/v1/abonnements?select=*&boulangerie_id=eq."+boulId);
 if(!rows.length)return}
 rows.sort((x,y)=>String(x.date_fin).localeCompare(String(y.date_fin)));let a=rows[0];
+if(!a.installation_payee){let boulActuelle=boulangeries.find(x=>x.id===boulId);if(boulActuelle&&boulActuelle.client_id){try{let autres=await api("/rest/v1/abonnements?select=installation_payee&client_id=eq."+boulActuelle.client_id);if(autres.some(x=>x.installation_payee))a.installation_payee=true}catch(e){}}}
 let fin=new Date(a.date_fin+"T23:59:59");let jours=Math.ceil((fin-new Date())/86400000);
 let admin=monEmail()==="patron@adiouma.sn";
 if(jours<-3&&!admin){let d=document.createElement("div");
