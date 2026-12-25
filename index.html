@@ -2332,20 +2332,29 @@ th,td{
 }
 </style>
 <style>@media print{#barreHaut,#boutonsPage{display:none!important}body{background:#fff}}</style><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#4a1408"><link rel="apple-touch-icon" href="/icon-192.png"><style id="accueil-photo">
-#barreHaut{position:sticky!important;top:0}
-header{top:45px!important}
-header nav[aria-label="Sections"]{position:fixed!important;left:0;top:121px;bottom:0;width:158px;display:flex!important;flex-direction:column;gap:2px;margin:0!important;padding:10px 8px;background:linear-gradient(180deg,#4a1408,#2b0d05);overflow-y:auto;z-index:29;box-sizing:border-box}
-header nav[aria-label="Sections"] button{flex-direction:row!important;justify-content:flex-start!important;gap:9px!important;padding:11px 10px!important;font-size:14px!important;text-align:left!important;color:#fff7e8;background:transparent!important;border-radius:10px;white-space:nowrap}
-header nav[aria-label="Sections"] button[class*="bg-[var(--gold)]"]{background:var(--gold)!important;color:var(--primary2)!important}
+#barreHaut{position:sticky!important;top:0;height:48px;box-sizing:border-box;z-index:10001!important}
+header{position:sticky!important;top:48px!important;z-index:30!important}
+header>div{padding-top:8px!important;padding-bottom:8px!important}
+header nav[aria-label="Sections"]{position:fixed!important;left:0;top:140px;bottom:0;width:172px;display:flex!important;flex-direction:column;gap:3px;margin:0!important;padding:12px 9px;background:linear-gradient(180deg,#4a1408,#2b0d05);overflow-y:auto;z-index:20;box-sizing:border-box}
+header nav[aria-label="Sections"] button{flex-direction:row!important;justify-content:flex-start!important;gap:10px!important;min-height:42px;padding:10px 12px!important;font-size:15px!important;text-align:left!important;color:#fff7e8;background:transparent!important;border-radius:10px;white-space:nowrap}
+header nav[aria-label="Sections"] button:hover{background:rgba(255,255,255,.12)!important}
+header nav[aria-label="Sections"] button[class*="bg-[var(--gold)]"]{background:var(--gold)!important;color:var(--primary2)!important;font-weight:800}
 header div.relative.mt-2{display:none!important}
-main{margin-left:158px!important;max-width:none!important}
-main img[alt^="Intérieur"]{height:150px!important}
-@media(max-width:640px){
- header{top:45px!important}
- header nav[aria-label="Sections"]{top:121px;width:118px;padding:8px 5px}
- header nav[aria-label="Sections"] button{font-size:11.5px!important;padding:9px 6px!important;gap:6px!important}
- main{margin-left:118px!important;padding-left:6px!important;padding-right:6px!important}
- main img[alt^="Intérieur"]{height:92px!important}
+main{margin-left:172px!important;max-width:none!important}
+main img[alt^="Intérieur"]{height:165px!important;border-radius:18px!important}
+section[aria-label="Chiffres de la période"]>div{position:relative;padding-left:76px!important;min-height:92px}
+section[aria-label="Chiffres de la période"]>div::before{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:23px;color:#fff}
+section[aria-label="Chiffres de la période"]>div:nth-child(1)::before{content:"🧾";background:#c8102e}
+section[aria-label="Chiffres de la période"]>div:nth-child(2)::before{content:"💰";background:#1d7a3a}
+section[aria-label="Chiffres de la période"]>div:nth-child(3)::before{content:"🍞";background:#e8a33d}
+section[aria-label="Chiffres de la période"]>div:nth-child(4)::before{content:"🏦";background:rgba(255,255,255,.18);border:2px solid #e8c88f}
+@media(max-width:760px){
+ header nav[aria-label="Sections"]{top:136px;width:132px;padding:10px 6px}
+ header nav[aria-label="Sections"] button{font-size:12.5px!important;padding:9px 8px!important;gap:7px!important;min-height:40px}
+ main{margin-left:132px!important;padding-left:7px!important;padding-right:7px!important}
+ main img[alt^="Intérieur"]{height:104px!important}
+ section[aria-label="Chiffres de la période"]>div{padding-left:52px!important;min-height:82px}
+ section[aria-label="Chiffres de la période"]>div::before{left:8px;width:36px;height:36px;font-size:18px}
 }
 </style></head>
 <body>
