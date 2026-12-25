@@ -2405,12 +2405,59 @@ function ecranInscription(type){
   }catch(e){btn.disabled=false;btn.textContent="CRÉER MON COMPTE";msg.textContent="Erreur : "+e.message}
  };
 }
-async function ajouterBoulangerie(){
- let nom=prompt("Nom de la nouvelle boulangerie :");
- if(!nom||!nom.trim())return;
- try{let code=await api("/rest/v1/rpc/creer_boulangerie",{method:"POST",body:JSON.stringify({p_nom:nom.trim()})});
- alert("Boulangerie créée.\nCode d'invitation pour son gérant : "+code+"\nDonnez ce code au gérant, il créera son compte avec.");location.reload()}
- catch(e){alert("Erreur : "+e.message)}
+function codeProfessionnel(nomBoul){
+ let mots=String(nomBoul||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z ]/g," ").split(/\s+/).filter(x=>x&&x!=="BOULANGERIE");
+ let prefixe=(mots[0]||"GERANT").slice(0,8);
+ let caracteres="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let suffixe="";
+ for(let i=0;i<6;i++)suffixe+=caracteres[Math.floor(Math.random()*caracteres.length)];
+ return prefixe+"-"+suffixe;
+}
+function ajouterBoulangerie(){
+ let old=document.getElementById("ajoutBoulangerie");if(old)old.remove();
+ let d=document.createElement("div");d.id="ajoutBoulangerie";
+ d.style.cssText="position:fixed;inset:0;z-index:10004;background:rgba(43,13,5,.97);overflow:auto;padding:14px;font-family:system-ui;box-sizing:border-box;display:flex;align-items:flex-start;justify-content:center";
+ d.innerHTML='<div style="background:#fff8ec;border:3px solid #d9a441;border-radius:24px;padding:22px;width:100%;max-width:460px;box-sizing:border-box;margin-top:24px">'
+ +'<div style="font-size:12px;font-weight:900;letter-spacing:3px;color:#b07d1e;text-align:center">GESTION BOULANGERIE</div>'
+ +'<h2 style="margin:8px 0 4px;color:#a30014;text-align:center;font-size:25px">Nouvelle boulangerie</h2>'
+ +'<p style="margin:0 0 14px;text-align:center;color:#5a4632;font-size:14px">Le gérant créera son propre compte avec le code d\'invitation généré. Un code sert pour un seul compte gérant.</p>'
+ +'<label style="display:block;font-weight:800;color:#4a1408;margin:10px 0 5px">Nom de la boulangerie</label>'
+ +'<input id="nouvBoulNom" type="text" placeholder="Ex : Boulangerie Keur Massar" style="width:100%;box-sizing:border-box;padding:13px;border:2px solid #d9a441;border-radius:14px;font-size:17px;background:#fff">'
+ +'<div id="nouvBoulMsg" style="min-height:20px;margin:10px 0;color:#a30014;font-weight:700;text-align:center"></div>'
+ +'<button id="nouvBoulCreer" style="width:100%;padding:15px;border:0;border-radius:14px;background:#1d7a3a;color:#fff;font-size:17px;font-weight:900;cursor:pointer">CRÉER LA BOULANGERIE</button>'
+ +'<button id="nouvBoulAnnuler" style="width:100%;margin-top:10px;padding:13px;border:0;border-radius:14px;background:#a30014;color:#fff;font-weight:900;cursor:pointer">Annuler</button>'
+ +'</div>';
+ document.body.appendChild(d);
+ document.getElementById("nouvBoulAnnuler").onclick=()=>d.remove();
+ document.getElementById("nouvBoulCreer").onclick=async()=>{
+  let nom=document.getElementById("nouvBoulNom").value.trim();
+  let msg=document.getElementById("nouvBoulMsg");
+  let btn=document.getElementById("nouvBoulCreer");
+  if(!nom){msg.textContent="Écrivez le nom de la boulangerie.";return}
+  btn.disabled=true;btn.textContent="CRÉATION...";msg.textContent="";
+  try{
+   let codeBrut=await api("/rest/v1/rpc/creer_boulangerie",{method:"POST",body:JSON.stringify({p_nom:nom})});
+   let code=codeProfessionnel(nom);
+   let liste=await api("/rest/v1/boulangeries?select=*&order=nom");
+   let b=liste.find(x=>x.code_invitation===codeBrut)||liste.filter(x=>x.nom===nom).pop();
+   if(b){await api("/rest/v1/boulangeries?id=eq."+b.id,{method:"PATCH",body:JSON.stringify({code_invitation:code})})}
+   else{code=codeBrut}
+   let message="Bonjour,\n\nVoici votre accès gérant pour "+nom+".\n\nApplication : "+location.origin+"\nCode d'invitation : "+code+"\nCe code sert une seule fois, pour votre compte uniquement.\n\n1. Ouvrez le lien\n2. Appuyez sur : Je suis gérant, j'ai un code\n3. Écrivez votre nom, votre numéro de téléphone et choisissez un mot de passe\n4. Écrivez le code d'invitation ci-dessus\n5. Appuyez sur : CRÉER MON COMPTE\n\nEnsuite, vous vous reconnecterez avec votre numéro de téléphone et votre mot de passe.\n\nLe Service Technique";
+   d.innerHTML='<div style="background:#fff8ec;border:3px solid #d9a441;border-radius:24px;padding:22px;width:100%;max-width:460px;box-sizing:border-box;margin-top:24px">'
+   +'<div style="font-size:12px;font-weight:900;letter-spacing:3px;color:#b07d1e;text-align:center">GESTION BOULANGERIE</div>'
+   +'<h2 style="margin:8px 0 4px;color:#1d7a3a;text-align:center;font-size:25px">Boulangerie créée</h2>'
+   +'<div style="text-align:center;font-size:19px;font-weight:900;color:#4a1408;margin:10px 0">'+esc(nom)+'</div>'
+   +'<p style="margin:0 0 10px;text-align:center;color:#5a4632;font-size:14px">Code d\'invitation du gérant. Il sert une seule fois, pour un seul compte.</p>'
+   +'<div style="margin:12px 0;padding:16px;border:2px dashed #d9a441;border-radius:14px;background:#fff;text-align:center;font-family:ui-monospace,monospace;font-size:25px;font-weight:900;letter-spacing:2px;color:#a30014;word-break:break-all">'+esc(code)+'</div>'
+   +'<button id="nouvBoulCopieCode" style="width:100%;padding:14px;border:0;border-radius:14px;background:#1d7a3a;color:#fff;font-weight:900;cursor:pointer">Copier le code</button>'
+   +'<button id="nouvBoulCopieMsg" style="width:100%;margin-top:10px;padding:14px;border:0;border-radius:14px;background:#e8a33d;color:#2b0d05;font-weight:900;cursor:pointer">Copier le message</button>'
+   +'<button id="nouvBoulFin" style="width:100%;margin-top:10px;padding:13px;border:0;border-radius:14px;background:#a30014;color:#fff;font-weight:900;cursor:pointer">Terminer</button>'
+   +'</div>';
+   async function copierTexte(t,b2){try{await navigator.clipboard.writeText(t)}catch(e){let ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}let avant=b2.textContent;b2.textContent="Copié";setTimeout(()=>b2.textContent=avant,1500)}
+   document.getElementById("nouvBoulCopieCode").onclick=e=>copierTexte(code,e.target);
+   document.getElementById("nouvBoulCopieMsg").onclick=e=>copierTexte(message,e.target);
+   document.getElementById("nouvBoulFin").onclick=()=>location.reload();
+  }catch(e){btn.disabled=false;btn.textContent="CRÉER LA BOULANGERIE";msg.textContent="Erreur : "+e.message}
+ };
 }
 function ecranCompteBloque(){
 let d=document.createElement("div");
