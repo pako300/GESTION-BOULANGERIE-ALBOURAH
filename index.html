@@ -2397,7 +2397,7 @@ let s=document.getElementById("selBoul");if(s)s.onchange=()=>{localStorage.setIt
 let ba=document.getElementById("btnAbo");if(ba)ba.onclick=ecranAbonnements;
 document.getElementById("btnDeco").onclick=()=>{localStorage.removeItem("adiouma");localStorage.removeItem("adiouma_boul");location.reload()}}
 async function demarrer(){let p=await api("/rest/v1/profils?select=*&id=eq."+S.user.id);if(!p.length)throw new Error("Profil introuvable");
-profil=p[0];if(profil.actif===false){ecranCompteBloque();return}boulangeries=await api("/rest/v1/boulangeries?select=*&order=nom");
+profil=p[0];if(profil.actif===false){ecranCompteBloque();return}if(S.user&&S.user.user_metadata&&S.user.user_metadata.mdp_temporaire)ecranChangerMotDePasse();boulangeries=await api("/rest/v1/boulangeries?select=*&order=nom");
 if(profil.role!=="patron")boulId=profil.boulangerie_id;
 else if(!boulangeries.length){barre();ajouterBoulangerie();return}else if(!boulangeries.find(x=>x.id===boulId))boulId=boulangeries[0].id;
 localStorage.setItem("adiouma_boul",boulId);barre();pretResolve();verifierConfiguration();verifierAbonnement()}
@@ -2506,6 +2506,37 @@ d.innerHTML='<div style="background:#fff8ec;border:3px solid #d9a441;border-radi
 +'<button onclick="localStorage.removeItem(\'adiouma\');localStorage.removeItem(\'adiouma_boul\');location.reload()" style="margin-top:14px;padding:13px 22px;border:0;border-radius:14px;background:#a30014;color:#fff;font-size:16px;font-weight:900;cursor:pointer;width:100%">Déconnexion</button></div>';
 document.body.appendChild(d);
 }
+function ecranMotDePasseOublie(){let old=document.getElementById("ecranOublie");if(old)old.remove();let d=document.createElement("div");d.id="ecranOublie";d.style.cssText="position:fixed;inset:0;z-index:10006;background:rgba(43,13,5,.97);display:flex;align-items:center;justify-content:center;padding:14px;font-family:system-ui;overflow:auto";let champ=(id,label,ph)=>'<label style="display:block;font-weight:800;color:#4a1408;margin:14px 0 6px">'+label+'</label><input id="'+id+'" placeholder="'+ph+'" style="width:100%;box-sizing:border-box;padding:15px;border:2px solid #d9a441;border-radius:16px;font-size:17px;background:#fff;color:#241a12">';
+d.innerHTML='<div style="background:#fff8ec;border:3px solid #d9a441;border-radius:26px;padding:24px 22px;width:100%;max-width:430px;box-sizing:border-box">'
++'<div style="font-size:12px;font-weight:900;letter-spacing:3px;color:#b07d1e;text-align:center">GESTION BOULANGERIE</div>'
++'<h1 style="margin:8px 0 6px;color:#a30014;font-size:25px;text-align:center">Mot de passe oublié</h1>'
++'<p style="margin:0;color:#5b4636;font-weight:700;line-height:1.55;text-align:center">Pas de panique. Si vous êtes <strong>gérant</strong>, demandez à votre patron : il peut vous donner un nouveau mot de passe depuis son compte. Si vous êtes <strong>patron</strong>, remplissez ci-dessous et envoyez la demande au Service Technique.</p>'
++champ("o_nom","Votre nom complet","Ex : Mamadou Diallo")+champ("o_tel","Numéro de téléphone du compte","Ex : 77 123 45 67")+champ("o_boul","Nom de votre boulangerie","Ex : Boulangerie Diallo")
++'<button id="o_whats" style="width:100%;padding:15px;border:0;border-radius:16px;font-size:17px;font-weight:900;cursor:pointer;background:#1faa55;color:#fff;margin-top:18px">Envoyer ma demande sur WhatsApp</button>'
++'<button id="o_retour" style="width:100%;padding:15px;border:0;border-radius:16px;font-size:17px;font-weight:900;cursor:pointer;background:transparent;color:#7a2d12;margin-top:6px">Retour à la connexion</button>'
++'<div id="o_msg" style="color:#b00020;font-weight:800;text-align:center;margin-top:6px"></div></div>';
+document.body.appendChild(d);document.getElementById("o_retour").onclick=()=>d.remove();
+document.getElementById("o_whats").onclick=()=>{let nom=document.getElementById("o_nom").value.trim(),tel=document.getElementById("o_tel").value.trim(),boul=document.getElementById("o_boul").value.trim(),msg=document.getElementById("o_msg");if(!nom||!tel||!boul){msg.textContent="Remplissez les trois cases, s'il vous plaît.";return}let texte="Bonjour Service Technique, je suis "+nom+", patron de "+boul+". J'ai oublié le mot de passe de mon compte. Mon numéro de connexion : "+tel+". Merci de m'envoyer un mot de passe temporaire.";location.href="https://wa.me/221783591998?text="+encodeURIComponent(texte)}}
+function ecranChangerMotDePasse(){let old=document.getElementById("ecranChangerMdp");if(old)old.remove();let d=document.createElement("div");d.id="ecranChangerMdp";d.style.cssText="position:fixed;inset:0;z-index:10007;background:rgba(43,13,5,.97);display:flex;align-items:center;justify-content:center;padding:14px;font-family:system-ui;overflow:auto";let champ=(id,label,ph)=>'<label style="display:block;font-weight:800;color:#4a1408;margin:14px 0 6px">'+label+'</label><input id="'+id+'" type="password" placeholder="'+ph+'" style="width:100%;box-sizing:border-box;padding:15px;border:2px solid #d9a441;border-radius:16px;font-size:17px;background:#fff;color:#241a12">';
+d.innerHTML='<div style="background:#fff8ec;border:3px solid #d9a441;border-radius:26px;padding:24px 22px;width:100%;max-width:430px;box-sizing:border-box">'
++'<div style="font-size:12px;font-weight:900;letter-spacing:3px;color:#b07d1e;text-align:center">GESTION BOULANGERIE</div>'
++'<h1 style="margin:8px 0 6px;color:#a30014;font-size:25px;text-align:center">Choisissez votre nouveau mot de passe</h1>'
++'<p style="margin:0;color:#5b4636;font-weight:700;line-height:1.55;text-align:center">Vous êtes connecté avec un mot de passe temporaire. Choisissez maintenant votre mot de passe personnel, que vous seul connaîtrez.</p>'
++champ("n_mdp1","Nouveau mot de passe (6 caractères minimum)","Votre nouveau mot de passe")+champ("n_mdp2","Écrivez-le encore une fois","Le même mot de passe")
++'<button id="n_btn" style="width:100%;padding:15px;border:0;border-radius:16px;font-size:17px;font-weight:900;cursor:pointer;background:linear-gradient(180deg,#b3001b,#7a0013);color:#fff;margin-top:18px">ENREGISTRER MON MOT DE PASSE</button>'
++'<div id="n_msg" style="color:#b00020;font-weight:800;text-align:center;margin-top:8px"></div></div>';
+document.body.appendChild(d);
+document.getElementById("n_btn").onclick=async()=>{let a=document.getElementById("n_mdp1").value,b=document.getElementById("n_mdp2").value,msg=document.getElementById("n_msg"),btn=document.getElementById("n_btn");if(a.length<6){msg.textContent="Mot de passe : 6 caractères minimum.";return}if(a!==b){msg.textContent="Les deux mots de passe ne sont pas pareils.";return}btn.disabled=true;btn.textContent="Enregistrement...";try{await api("/auth/v1/user",{method:"PUT",body:JSON.stringify({password:a,data:{mdp_temporaire:false}})});alert("Votre mot de passe est enregistré. Connectez-vous avec votre nouveau mot de passe.");localStorage.removeItem("adiouma");localStorage.removeItem("adiouma_boul");location.reload()}catch(e){btn.disabled=false;btn.textContent="ENREGISTRER MON MOT DE PASSE";msg.textContent="Erreur : "+e.message}}}
+async function reinitialiserMotDePasse(c){if(!confirm("Donner un mot de passe temporaire à "+(c.nom||"")+" ?\nSon ancien mot de passe ne marchera plus."))return;let r=await api("/functions/v1/reinitialiser-mot-de-passe",{method:"POST",body:JSON.stringify({profil_id:c.id})});let code=r.mot_de_passe_temporaire;let old=document.getElementById("ecranCodeTemp");if(old)old.remove();let d=document.createElement("div");d.id="ecranCodeTemp";d.style.cssText="position:fixed;inset:0;z-index:10008;background:rgba(43,13,5,.97);display:flex;align-items:center;justify-content:center;padding:14px;font-family:system-ui;overflow:auto";
+d.innerHTML='<div style="background:#fff8ec;border:3px solid #d9a441;border-radius:26px;padding:24px 22px;width:100%;max-width:430px;box-sizing:border-box;text-align:center">'
++'<div style="font-size:12px;font-weight:900;letter-spacing:3px;color:#b07d1e">GESTION BOULANGERIE</div>'
++'<h1 style="margin:8px 0 6px;color:#a30014;font-size:24px">Mot de passe temporaire</h1>'
++'<p style="margin:0;color:#5b4636;font-weight:700;line-height:1.55">Pour <strong>'+esc(c.nom||"")+'</strong>. Donnez-lui ce code. À sa connexion, le logiciel lui demandera de choisir son propre mot de passe.</p>'
++'<div style="margin:18px 0;padding:18px;background:#fff;border:3px dashed #d9a441;border-radius:18px;font-size:40px;font-weight:900;letter-spacing:8px;color:#4a1408">'+esc(code)+'</div>'
++(c.telephone?'<button id="ct_whats" style="width:100%;padding:15px;border:0;border-radius:16px;font-size:17px;font-weight:900;cursor:pointer;background:#1faa55;color:#fff">Envoyer sur WhatsApp</button>':'')
++'<button id="ct_fermer" style="width:100%;padding:15px;border:0;border-radius:16px;font-size:17px;font-weight:900;cursor:pointer;background:#a30014;color:#fff;margin-top:8px">Fermer</button></div>';
+document.body.appendChild(d);document.getElementById("ct_fermer").onclick=()=>d.remove();let bw=document.getElementById("ct_whats");if(bw)bw.onclick=()=>{let tel=String(c.telephone).replace(/[^0-9]/g,"");if(tel.length===9)tel="221"+tel;let texte="Bonjour "+(c.nom||"")+", voici votre mot de passe temporaire pour Gestion Boulangerie : "+code+". Connectez-vous avec votre numéro de téléphone et ce code, le logiciel vous demandera ensuite de choisir votre propre mot de passe.";window.open("https://wa.me/"+tel+"?text="+encodeURIComponent(texte),"_blank")}}
+
 async function ecranComptes(){
 let old=document.getElementById("ecranComptes");if(old)old.remove();
 let d=document.createElement("div");d.id="ecranComptes";
@@ -2534,12 +2565,13 @@ return '<div style="background:#fff;border:2px solid #e8c98a;border-radius:18px;
 +'<div style="color:#5b4636;font-weight:700;margin:5px 0 12px;line-height:1.5">'+(c.role==="patron"?"Patron":"Gérant")+" - "+esc(nomBoul(c))+(c.telephone?"<br>"+esc(c.telephone):"")+'<br><span style="color:'+(bloque?"#a30014":"#1d7a3a")+'">'+(bloque?"Bloqué":"Actif")+'</span></div>'
 +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
 +'<button data-act="modifier" data-id="'+c.id+'" style="flex:1;min-width:120px;padding:12px;border:0;border-radius:12px;background:#e8a33d;color:#2b0d05;font-weight:900;cursor:pointer">Modifier</button>'
-+(soi?'':'<button data-act="'+(bloque?"reactiver":"bloquer")+'" data-id="'+c.id+'" style="flex:1;min-width:120px;padding:12px;border:0;border-radius:12px;background:'+(bloque?"#1d7a3a":"#a30014")+';color:#fff;font-weight:900;cursor:pointer">'+(bloque?"Réactiver":"Bloquer")+'</button>')
++(soi?'':'<button data-act="mdp" data-id="'+c.id+'" style="flex:1;min-width:150px;padding:12px;border:0;border-radius:12px;background:#4a1408;color:#ffe9c9;font-weight:900;cursor:pointer">Mot de passe temporaire</button>')
+ +(soi?'':'<button data-act="'+(bloque?"reactiver":"bloquer")+'" data-id="'+c.id+'" style="flex:1;min-width:120px;padding:12px;border:0;border-radius:12px;background:'+(bloque?"#1d7a3a":"#a30014")+';color:#fff;font-weight:900;cursor:pointer">'+(bloque?"Réactiver":"Bloquer")+'</button>')
 +'</div></div>'}).join(""):'<p>Aucun compte trouvé.</p>';
 d.querySelectorAll("[data-act]").forEach(btn=>btn.onclick=async()=>{
 let c=comptes.find(x=>x.id===btn.dataset.id);if(!c)return;
 try{
-if(btn.dataset.act==="modifier"){
+if(btn.dataset.act==="mdp"){await reinitialiserMotDePasse(c)}else if(btn.dataset.act==="modifier"){
 let nom=prompt("Nom du compte :",c.nom||"");if(nom===null)return;nom=nom.trim();if(!nom)return;
 await api("/rest/v1/profils?id=eq."+c.id,{method:"PATCH",body:JSON.stringify({nom:nom})});c.nom=nom;
 }else{
@@ -2614,7 +2646,8 @@ d.innerHTML='<div style="background:#fffaf0;border:3px solid #d9a441;border-radi
 +'<div style="position:relative"><input id="c_mdp" type="password" autocomplete="current-password" placeholder="Votre mot de passe" style="width:100%;box-sizing:border-box;padding:15px 52px 15px 15px;border:2px solid #d9a441;border-radius:16px;font-size:17px;background:#fff;color:#241a12">'
 +'<button id="c_oeil" type="button" aria-label="Afficher le mot de passe" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:20px;cursor:pointer">👁</button></div>'
 +'<button id="c_btn" type="button" style="width:100%;margin-top:18px;padding:16px;border:0;border-radius:16px;background:linear-gradient(180deg,#b3001b,#7a0013);color:#fff;font-size:19px;font-weight:900;letter-spacing:1px;cursor:pointer">SE CONNECTER</button>'
-+'<div id="c_msg" style="color:#b00020;font-weight:800;text-align:center;margin-top:10px;min-height:20px"></div>'
++'<button id="c_oublie" type="button" style="width:100%;margin-top:10px;padding:11px;border:0;border-radius:14px;background:transparent;color:#7a2d12;font-size:16px;font-weight:900;cursor:pointer;text-decoration:underline">Mot de passe oublié ?</button>'
+ +'<div id="c_msg" style="color:#b00020;font-weight:800;text-align:center;margin-top:10px;min-height:20px"></div>'
 +'<div style="display:flex;align-items:center;gap:12px;margin:8px 0 14px;color:#7a2d12;font-weight:800"><span style="flex:1;height:1px;background:#d9a441"></span>OU<span style="flex:1;height:1px;background:#d9a441"></span></div>'
 +'<button id="c_ins_patron" type="button" style="width:100%;padding:15px;border:2px solid #a30014;border-radius:16px;background:#fff;color:#a30014;font-size:17px;font-weight:900;cursor:pointer">Créer un compte patron</button>'
 +'<button id="c_ins_gerant" type="button" style="width:100%;margin-top:10px;padding:15px;border:0;border-radius:16px;background:linear-gradient(180deg,#f3c969,#d9a441);color:#2b0d05;font-size:17px;font-weight:900;cursor:pointer">Je suis gérant, j\'ai un code</button>'
@@ -2628,7 +2661,7 @@ body:JSON.stringify({email:e,password:document.getElementById("c_mdp").value})})
 localStorage.setItem("adiouma",JSON.stringify(S));await demarrer();d.remove()}
 catch(err){btn.disabled=false;btn.textContent="SE CONNECTER";let m=document.getElementById("c_msg");if(m)m.textContent="Numéro, nom d'utilisateur ou mot de passe incorrect"}}
 document.getElementById("c_btn").onclick=connecter;
-document.getElementById("c_ins_patron").onclick=()=>ecranInscription("patron");
+document.getElementById("c_oublie").onclick=()=>ecranMotDePasseOublie(); document.getElementById("c_ins_patron").onclick=()=>ecranInscription("patron");
 document.getElementById("c_ins_gerant").onclick=()=>ecranInscription("gerant");
 d.addEventListener("keydown",ev=>{if(ev.key==="Enter")connecter()})}
 
