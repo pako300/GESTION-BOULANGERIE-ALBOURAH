@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "sn.gestionboulangerie.app",
+    "sha256_cert_fingerprints": ["15:2D:AE:BA:AB:B3:08:6A:AB:2B:72:ED:80:BE:DE:9E:20:55:06:D9:0A:1E:9F:BA:DC:A8:02:46:CB:BC:69:57"]
+  }
+}]
