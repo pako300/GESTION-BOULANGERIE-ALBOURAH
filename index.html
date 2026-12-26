@@ -2375,6 +2375,10 @@ section[aria-label="Chiffres de la période"]>div:nth-child(4)::before{content:"
  main table{font-size:12px!important}
  main input,main select{max-width:100%!important;box-sizing:border-box}
 }
+body.menu-ferme header nav[aria-label="Sections"]{display:none!important}
+body.menu-ferme main{margin-left:0!important}
+#btnMenu{position:fixed;left:8px;top:58px;z-index:10002;width:42px;height:42px;border-radius:12px;border:2px solid #d9a441;background:#4a1408;color:#fff7e8;font-size:20px;font-weight:900;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+main{transition:margin-left .2s ease}
 </style></head>
 <body>
   <div id="root"></div>
@@ -2847,5 +2851,6 @@ Error generating stack: `+r.message+`
 </script>
   
   
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js")</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))}</script></body>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js")</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))}</script><script>(function(){var b=document.createElement("button");b.id="btnMenu";b.type="button";b.setAttribute("aria-label","Ouvrir ou fermer le menu");function maj(){var ferme=document.body.classList.contains("menu-ferme");b.textContent=ferme?"\u2630":"\u2715";b.style.left=ferme?"8px":"";}if(localStorage.getItem("menu_ferme")==="1")document.body.classList.add("menu-ferme");b.onclick=function(){document.body.classList.toggle("menu-ferme");localStorage.setItem("menu_ferme",document.body.classList.contains("menu-ferme")?"1":"0");maj()};document.body.appendChild(b);maj();setInterval(function(){b.style.display=document.querySelector('header nav[aria-label="Sections"]')?"flex":"none"},600)})();</script>
+</body>
 </html>
