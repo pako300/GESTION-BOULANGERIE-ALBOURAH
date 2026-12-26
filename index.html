@@ -4,6 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GESTION BOULANGERIE</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#2b0d05">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Boulangerie">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
   
   <style>@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700;800&display=swap');
 
@@ -2517,7 +2524,7 @@ d.innerHTML='<div style="background:#fff8ec;border:3px solid #d9a441;border-radi
 +'<div id="o_msg" style="color:#b00020;font-weight:800;text-align:center;margin-top:6px"></div></div>';
 document.body.appendChild(d);document.getElementById("o_retour").onclick=()=>d.remove();
 document.getElementById("o_whats").onclick=()=>{let nom=document.getElementById("o_nom").value.trim(),tel=document.getElementById("o_tel").value.trim(),boul=document.getElementById("o_boul").value.trim(),msg=document.getElementById("o_msg");if(!nom||!tel||!boul){msg.textContent="Remplissez les trois cases, s'il vous plaît.";return}let texte="Bonjour Service Technique, je suis "+nom+", patron de "+boul+". J'ai oublié le mot de passe de mon compte. Mon numéro de connexion : "+tel+". Merci de m'envoyer un mot de passe temporaire.";location.href="https://wa.me/221783591998?text="+encodeURIComponent(texte)}}
-function ecranChangerMotDePasse(){let old=document.getElementById("ecranChangerMdp");if(old)old.remove();let d=document.createElement("div");d.id="ecranChangerMdp";d.style.cssText="position:fixed;inset:0;z-index:10007;background:rgba(43,13,5,.97);display:flex;align-items:center;justify-content:center;padding:14px;font-family:system-ui;overflow:auto";let champ=(id,label,ph)=>'<label style="display:block;font-weight:800;color:#4a1408;margin:14px 0 6px">'+label+'</label><input id="'+id+'" type="password" placeholder="'+ph+'" style="width:100%;box-sizing:border-box;padding:15px;border:2px solid #d9a441;border-radius:16px;font-size:17px;background:#fff;color:#241a12">';
+function ecranChangerMotDePasse(){let old=document.getElementById("ecranChangerMdp");if(old)old.remove();let d=document.createElement("div");d.id="ecranChangerMdp";d.style.cssText="position:fixed;inset:0;z-index:10007;background:#2b0d05;display:flex;align-items:center;justify-content:center;padding:14px;font-family:system-ui;overflow:auto";let champ=(id,label,ph)=>'<label style="display:block;font-weight:800;color:#4a1408;margin:14px 0 6px">'+label+'</label><input id="'+id+'" type="password" placeholder="'+ph+'" style="width:100%;box-sizing:border-box;padding:15px;border:2px solid #d9a441;border-radius:16px;font-size:17px;background:#fff;color:#241a12">';
 d.innerHTML='<div style="background:#fff8ec;border:3px solid #d9a441;border-radius:26px;padding:24px 22px;width:100%;max-width:430px;box-sizing:border-box">'
 +'<div style="font-size:12px;font-weight:900;letter-spacing:3px;color:#b07d1e;text-align:center">GESTION BOULANGERIE</div>'
 +'<h1 style="margin:8px 0 6px;color:#a30014;font-size:25px;text-align:center">Choisissez votre nouveau mot de passe</h1>'
@@ -2840,5 +2847,5 @@ Error generating stack: `+r.message+`
 </script>
   
   
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js")</script></body>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js")</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))}</script></body>
 </html>
