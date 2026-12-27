@@ -2922,10 +2922,10 @@ showFin&&c("div",{style:{marginTop:14,background:"#fff",border:"3px solid #0b3d2
  c("div",{style:{overflowX:"auto",borderRadius:16,border:"1px solid #dfe8e2"},children:c("table",{style:{width:"100%",minWidth:520,borderCollapse:"separate",borderSpacing:0},children:[
   h("thead",{children:c("tr",{children:["Produit","Vendu","Retour","Somme"].map((x,idx)=>h("th",{style:{background:"#0b3d24",color:"#fff",fontSize:15,textTransform:"uppercase",padding:"16px 8px",textAlign:idx===0?"left":"center",paddingLeft:idx===0?18:8},children:x},x))})}),
   c("tbody",{children:recapRows.map(({p,vendu,somme,retour},idx)=>c("tr",{style:{background:idx%2?"#f4f8f5":"#fff"},children:[
-   h("td",{style:{fontSize:19,fontWeight:900,textAlign:"left",padding:"16px 8px 16px 18px",borderTop:"1px solid #dfe8e2"}},p.value.nom),
-   h("td",{style:{fontSize:21,fontWeight:900,color:"#0b7a43",textAlign:"center",padding:"16px 8px",borderTop:"1px solid #dfe8e2"}},D(vendu)),
-   h("td",{style:{fontSize:21,fontWeight:900,color:"#d92d20",textAlign:"center",padding:"16px 8px",borderTop:"1px solid #dfe8e2"}},D(retour)),
-   h("td",{style:{fontSize:19,fontWeight:900,textAlign:"center",padding:"16px 8px",borderTop:"1px solid #dfe8e2"}},d(somme))
+   h("td",{style:{fontSize:19,fontWeight:900,textAlign:"left",padding:"16px 8px 16px 18px",borderTop:"1px solid #dfe8e2"},children:p.value.nom}),
+   h("td",{style:{fontSize:21,fontWeight:900,color:"#0b7a43",textAlign:"center",padding:"16px 8px",borderTop:"1px solid #dfe8e2"},children:D(vendu)}),
+   h("td",{style:{fontSize:21,fontWeight:900,color:"#d92d20",textAlign:"center",padding:"16px 8px",borderTop:"1px solid #dfe8e2"},children:D(retour)}),
+   h("td",{style:{fontSize:19,fontWeight:900,textAlign:"center",padding:"16px 8px",borderTop:"1px solid #dfe8e2"},children:d(somme)})
   ]},p.id))})
  ]})}),
 c("div",{style:{marginTop:14,background:"#f26522",color:"#fff",borderRadius:16,padding:"18px 20px",display:"flex",justifyContent:"space-between",flexWrap:"wrap",gap:8,fontSize:24,fontWeight:900},children:[h("span",{children:"💰 Total à verser"}),h("span",{children:d(recapTotal)})]}),
