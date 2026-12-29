@@ -2977,14 +2977,14 @@ function Fk({sub:n,setSub:l,totalDettes:u,totalCommAPayer:f,livreurs:y,commissio
 <script>
 (function(){
 const U="https://ypletzoevjrkkpnfvroj.supabase.co",K="sb_publishable_oTpENOyPsuMGRPAml-S_ZA_ORjO9Iow";
-let cache=null,loading=false,curDate=new Date().toISOString().slice(0,10),state=null;
+let cache={bid:null,livreurs:[],recs:[]},loading=false,loaded=false,curDate=new Date().toISOString().slice(0,10),state=null;
 const fmt=n=>Math.round(n||0).toLocaleString("fr-FR");
 async function api(p,o={}){let S=JSON.parse(localStorage.getItem("adiouma")||"null");let h={apikey:K,"Content-Type":"application/json",...(o.headers||{})};if(S)h.Authorization="Bearer "+S.access_token;let r=await fetch(U+p,{...o,headers:h});let t=await r.text(),d=null;try{d=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((d&&(d.message||d.msg||d.error))||r.status);return d}
-async function load(){if(cache||loading)return cache;loading=true;try{
- let bs=await api("/rest/v1/boulangeries?select=id,nom");let b=(bs||[]).find(x=>/touba\s*boustane/i.test(x.nom||""));if(!b){loading=false;return null}
+async function load(){if(loaded||loading)return cache;loading=true;try{
+ let bs=await api("/rest/v1/boulangeries?select=id,nom");let b=(bs||[]).find(x=>/touba\s*boustane/i.test(x.nom||""));if(!b){cache={bid:null,livreurs:[],recs:[]};loading=false;return cache}
  let rows=await api("/rest/v1/donnees?select=id,collection,valeur&boulangerie_id=eq."+b.id+"&collection=in.(livreurs,encaissements_touba)");
  cache={bid:b.id,livreurs:rows.filter(r=>r.collection==="livreurs"),recs:rows.filter(r=>r.collection==="encaissements_touba")};
-}catch(e){cache={bid:null,livreurs:[],recs:[]}}loading=false;return cache}
+}catch(e){}loaded=true;loading=false;state=null;let o=document.getElementById("touba-livreurs");if(o)o.remove();return cache}
 function names(){let seen={},out=[];cache.livreurs.forEach(r=>{let n=String((r.valeur&&(r.valeur.nom||r.valeur.prenom))||"Livreur");if(!seen[n]){seen[n]=1;out.push(n)}});return out}
 function recOf(nom,date){return (cache.recs||[]).find(r=>r.valeur&&r.valeur.nom===nom&&String(r.valeur.date)===(date||curDate))}
 function ancien(nom){let p=(cache.recs||[]).filter(r=>r.valeur&&r.valeur.nom===nom&&String(r.valeur.date)<curDate).sort((a,b)=>String(b.valeur.date).localeCompare(String(a.valeur.date)))[0];return p?+p.valeur.reliquat||0:0}
@@ -3101,14 +3101,13 @@ function render(mode){mode=mode||"enc";
 }
 document.addEventListener("click",e=>{let b=e.target.closest&&e.target.closest("[data-client]");if(!b)return;window.__tbSel=b.dataset.client;let o=document.getElementById("touba-livreurs");if(o)o.remove();if(cache)render("enc")});
 setInterval(async()=>{
- let head=document.body?document.body.innerText:"";
  let sel=document.querySelector("select");let selText=sel&&sel.selectedOptions&&sel.selectedOptions[0]?sel.selectedOptions[0].text:"";
- let t=head+" "+selText;
- let lines=head.split("\n").map(x=>x.trim());let gi=lines.findIndex(x=>x.toUpperCase().includes("GESTION BOULANGERIE"));let title=gi>=0?(lines[gi+1]||"").trim():"";
- if(!/touba\s*boustane/i.test(t)||(title!=="Encaissements"&&title!=="Tableau de bord")){
+ let btn=[...document.querySelectorAll('nav[aria-label="Sections"] button')].find(b=>b.className.includes("--gold"));
+ let label=btn?btn.innerText.trim():"";
+ if(!/touba\s*boustane/i.test(selText)||(label!=="Encaissements"&&label!=="Tableau de bord")){
    let o=document.getElementById("touba-livreurs");if(o)o.remove();document.body.classList.remove("tb-mode");return}
- let mode=title==="Encaissements"?"enc":"dashboard";
- await load();if(cache)render(mode);
+ let mode=label==="Encaissements"?"enc":"dashboard";
+ render(mode);load();
 },800);
 })();
 </script></body>
