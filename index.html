@@ -2984,7 +2984,7 @@ async function load(){if(cache||loading)return cache;loading=true;try{
  let bs=await api("/rest/v1/boulangeries?select=id,nom");let b=(bs||[]).find(x=>/touba\s*boustane/i.test(x.nom||""));if(!b){loading=false;return null}
  let rows=await api("/rest/v1/donnees?select=id,collection,valeur&boulangerie_id=eq."+b.id+"&collection=in.(livreurs,encaissements_touba)");
  cache={bid:b.id,livreurs:rows.filter(r=>r.collection==="livreurs"),recs:rows.filter(r=>r.collection==="encaissements_touba")};
-}catch(e){}loading=false;return cache}
+}catch(e){cache={bid:null,livreurs:[],recs:[]}}loading=false;return cache}
 function names(){let seen={},out=[];cache.livreurs.forEach(r=>{let n=String((r.valeur&&(r.valeur.nom||r.valeur.prenom))||"Livreur");if(!seen[n]){seen[n]=1;out.push(n)}});return out}
 function recOf(nom,date){return (cache.recs||[]).find(r=>r.valeur&&r.valeur.nom===nom&&String(r.valeur.date)===(date||curDate))}
 function ancien(nom){let p=(cache.recs||[]).filter(r=>r.valeur&&r.valeur.nom===nom&&String(r.valeur.date)<curDate).sort((a,b)=>String(b.valeur.date).localeCompare(String(a.valeur.date)))[0];return p?+p.valeur.reliquat||0:0}
@@ -3081,13 +3081,14 @@ function render(mode){mode=mode||"enc";
 
 }
 setInterval(async()=>{
- let t=document.body?document.body.innerText.slice(0,900):"";
- let main=document.querySelector("main");
- if(!/touba\s*boustane/i.test(t)||!/GESTION BOULANGERIE\s*\n(Encaissements|Tableau de bord)/.test(t)){
+ let head=document.querySelector("header")?document.querySelector("header").innerText:"";
+ let sel=document.querySelector("select");let selText=sel&&sel.selectedOptions&&sel.selectedOptions[0]?sel.selectedOptions[0].text:"";
+ let t=head+" "+selText;
+ if(!/touba\s*boustane/i.test(t)||!/(Encaissements|Tableau de bord)/.test(head)){
    let o=document.getElementById("touba-livreurs");if(o)o.remove();document.body.classList.remove("tb-mode");return}
- let mode=/GESTION BOULANGERIE\s*\nEncaissements/.test(t)?"enc":"dashboard";
+ let mode=/Encaissements/.test(head)?"enc":"dashboard";
  await load();if(cache)render(mode);
-},1000);
+},800);
 })();
 </script></body>
 </html>
