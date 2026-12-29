@@ -2974,72 +2974,86 @@ function Fk({sub:n,setSub:l,totalDettes:u,totalCommAPayer:f,livreurs:y,commissio
   
   
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}).catch(()=>{}))}</script><script>(function(){var b=document.createElement("button");b.id="btnMenu";b.type="button";b.setAttribute("aria-label","Ouvrir ou fermer le menu");function maj(){var ferme=document.body.classList.contains("menu-ferme");b.textContent=ferme?"\u2630":"\u2715";b.style.left=ferme?"8px":"";}if(localStorage.getItem("menu_ferme")==="1")document.body.classList.add("menu-ferme");b.onclick=function(){document.body.classList.toggle("menu-ferme");localStorage.setItem("menu_ferme",document.body.classList.contains("menu-ferme")?"1":"0");maj()};document.body.appendChild(b);maj();setInterval(function(){b.style.display=document.querySelector('header nav[aria-label="Sections"]')?"flex":"none"},600)})();</script>
-
 <script>
 (function(){
 const U="https://ypletzoevjrkkpnfvroj.supabase.co",K="sb_publishable_oTpENOyPsuMGRPAml-S_ZA_ORjO9Iow";
-let cache=null,loading=false,curDate=new Date().toISOString().slice(0,10);
+let cache=null,loading=false,curDate=new Date().toISOString().slice(0,10),state=null;
 const fmt=n=>Math.round(n||0).toLocaleString("fr-FR");
 async function api(p,o={}){let S=JSON.parse(localStorage.getItem("adiouma")||"null");let h={apikey:K,"Content-Type":"application/json",...(o.headers||{})};if(S)h.Authorization="Bearer "+S.access_token;let r=await fetch(U+p,{...o,headers:h});let t=await r.text(),d=null;try{d=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((d&&(d.message||d.msg||d.error))||r.status);return d}
 async function load(){if(cache||loading)return cache;loading=true;try{
- let bs=await api("/rest/v1/boulangeries?select=id,nom");let b=(bs||[]).find(x=>/touba\s*boustane/i.test(x.nom||""));if(!b)return null;
+ let bs=await api("/rest/v1/boulangeries?select=id,nom");let b=(bs||[]).find(x=>/touba\s*boustane/i.test(x.nom||""));if(!b){loading=false;return null}
  let rows=await api("/rest/v1/donnees?select=id,collection,valeur&boulangerie_id=eq."+b.id+"&collection=in.(livreurs,encaissements_touba)");
  cache={bid:b.id,livreurs:rows.filter(r=>r.collection==="livreurs"),recs:rows.filter(r=>r.collection==="encaissements_touba")};
-}catch(e){cache=null}loading=false;return cache}
-function calc(v){let pris=(+v.rm||0)+(+v.rs||0),ret=(+v.tm||0)+(+v.ts||0),rest=(+v.sm||0)+(+v.ss||0),ration=Math.floor((+v.rm||0)/50)+Math.floor((+v.rs||0)/50);let vendus=Math.max(0,pris-ret-rest-ration);return{pris,ret,rest,ration,vendus,montant:vendus*110,revente:(+v.rv||0)*150+(+v.sv||0)*75}}
+}catch(e){}loading=false;return cache}
+function names(){let seen={},out=[];cache.livreurs.forEach(r=>{let n=String((r.valeur&&(r.valeur.nom||r.valeur.prenom))||"Livreur");if(!seen[n]){seen[n]=1;out.push(n)}});return out}
+function recOf(nom,date){return (cache.recs||[]).find(r=>r.valeur&&r.valeur.nom===nom&&String(r.valeur.date)===(date||curDate))}
 function ancien(nom){let p=(cache.recs||[]).filter(r=>r.valeur&&r.valeur.nom===nom&&String(r.valeur.date)<curDate).sort((a,b)=>String(b.valeur.date).localeCompare(String(a.valeur.date)))[0];return p?+p.valeur.reliquat||0:0}
-function recOf(nom){return (cache.recs||[]).find(r=>r.valeur&&r.valeur.nom===nom&&String(r.valeur.date)===curDate)}
-const inp=(id,val)=>'<input id="'+id+'" type="number" min="0" value="'+(val||0)+'" style="width:64px;padding:8px 4px;border:2px solid #e8c88f;border-radius:10px;text-align:center;font-weight:800;font-size:16px">';
-function render(mode){
+function initState(){state={};names().forEach(n=>{let r=recOf(n);state[n]=r?JSON.parse(JSON.stringify(r.valeur)):{rows:{kg:{},bag:{}},verse:0};if(!state[n].rows)state[n].rows={kg:{},bag:{}}})}
+function calc(x){x=x||{};let ratM=Math.floor((+x.rm||0)/50),ratS=Math.floor((+x.rs||0)/50);
+ let vM=Math.max(0,(+x.rm||0)-(+x.tm||0)-(+x.sm||0)-ratM),vS=Math.max(0,(+x.rs||0)-(+x.ts||0)-(+x.ss||0)-ratS);
+ return{ratM,ratS,vM,vS,montant:(vM+vS)*110,revente:(+x.rv||0)*150+(+x.sv||0)*75}}
+const inp=(n,k,f,v)=>'<input data-n="'+n+'" data-k="'+k+'" data-f="'+f+'" type="number" min="0" value="'+(v||0)+'" style="width:58px;padding:7px 2px;border:1px solid #e8c88f;border-radius:8px;text-align:center;font-weight:700;font-size:15px;background:#fff">';
+const th='style="padding:10px 6px;border:1px solid #e8c88f;background:#f3e2bd;color:#4a1408;font-size:12px;text-transform:uppercase"';
+const td='style="padding:8px 6px;border:1px solid #f0dcb4;text-align:center;font-weight:700;white-space:nowrap"';
+function render(){
  let main=document.querySelector("main");if(!main||!cache)return;
- let old=document.getElementById("touba-livreurs");if(old&&old.dataset.mode===mode&&old.dataset.date===curDate)return;if(old)old.remove();
- let div=document.createElement("section");div.id="touba-livreurs";div.dataset.mode=mode;div.dataset.date=curDate;
- div.style.cssText="background:#fff8ec;border:2px solid #d9a441;border-radius:18px;padding:14px;margin:0 0 16px;color:#2b0d05;overflow-x:auto";
- let names=cache.livreurs.map(r=>String((r.valeur&&(r.valeur.nom||r.valeur.prenom))||"Livreur"));
- if(mode==="dashboard"){
-   let tot={jour:0,verse:0,reliquat:0,revente:0};
-   names.forEach(n=>{let r=recOf(n);if(r){tot.jour+=+r.valeur.totalJour||0;tot.verse+=+r.valeur.verse||0;tot.reliquat+=+r.valeur.reliquat||0;tot.revente+=+r.valeur.revente||0}});
-   div.innerHTML='<h2 style="margin:0 0 10px;color:#a30014">Livreurs Touba Boustane — aujourd’hui</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">'
-   +[["Ventes du jour",tot.jour],["Versé (encaissé)",tot.verse],["Reliquat livreurs",tot.reliquat],["Revente retours/restants (aux livreurs)",tot.revente]].map(x=>'<div style="background:#fff;border:1px solid #e8c88f;border-radius:14px;padding:12px"><div style="font-size:12px;font-weight:800;color:#5b4636;text-transform:uppercase">'+x[0]+'</div><div style="font-size:22px;font-weight:900;color:#4a1408">'+fmt(x[1])+' FCFA</div></div>').join("")+"</div>";
- }else{
-   let h='<h2 style="margin:0;color:#a30014">Encaissement livreurs — Touba Boustane</h2><p style="font-weight:700;color:#5b4636">Vendus = pains pris − retours − restants − rations. Retours et restants appartiennent au livreur.</p><label style="font-weight:800">Date <input id="tb-date" type="date" value="'+curDate+'" style="padding:8px;border:2px solid #d9a441;border-radius:10px;font-weight:800"></label>';
-   names.forEach((nom,li)=>{
-     let r=recOf(nom),v=r?r.valeur:{rows:{},verse:0},anc=ancien(nom);
-     h+='<h3 style="margin:18px 0 6px;color:#4a1408">'+nom+' — ancien reliquat automatique : '+fmt(anc)+' FCFA</h3>';
-     h+='<table style="border-collapse:collapse;min-width:760px;width:100%;background:#fff"><tr style="background:#4a1408;color:#ffe9c9"><th style="padding:8px">Variété</th><th>Pris M/S</th><th>Retours M/S</th><th>Restants M/S</th><th>Rations</th><th>Vendus</th><th>Montant</th><th>Ret. vendus</th><th>Rest. vendus</th><th>Revente livreur</th></tr>';
-     [["kg","Pains 1 Kg"],["bag","P. Baguette"]].forEach(([key,label])=>{
-       let x=(v.rows&&v.rows[key])||{},c=calc(x),p="tb-"+li+"-"+key+"-";
-       h+='<tr style="text-align:center;border-top:1px solid #e8c88f"><td style="padding:8px;font-weight:900;text-align:left">'+label+'</td><td>'+inp(p+"rm",x.rm)+inp(p+"rs",x.rs)+'</td><td>'+inp(p+"tm",x.tm)+inp(p+"ts",x.ts)+'</td><td>'+inp(p+"sm",x.sm)+inp(p+"ss",x.ss)+'</td><td style="font-weight:900">'+c.ration+'</td><td style="font-weight:900">'+c.vendus+'</td><td style="font-weight:900">'+fmt(c.montant)+'</td><td>'+inp(p+"rv",x.rv)+'</td><td>'+inp(p+"sv",x.sv)+'</td><td style="font-weight:900">'+fmt(c.revente)+'</td></tr>';
-     });
-     h+='</table><div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label style="font-weight:800">Montant versé '+inp("tb-"+li+"-verse",v.verse)+'</label><button data-save="'+li+'" style="background:#a30014;color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:900;cursor:pointer">Enregistrer '+nom+'</button><span id="tb-msg-'+li+'" style="font-weight:800;color:#1d7a3a"></span></div>';
-   });
-   if(!names.length)h+='<p style="font-weight:800">Aucun livreur trouvé pour Touba Boustane. Ajoutez-les dans Clients.</p>';
-   div.innerHTML=h;
-   div.querySelector("#tb-date").onchange=e=>{curDate=e.target.value;div.remove();render(mode)};
-   div.querySelectorAll("[data-save]").forEach(btn=>btn.onclick=async()=>{
-     let li=+btn.dataset.save,nom=names[li],rows={},jour=0,revente=0;
-     ["kg","bag"].forEach(key=>{let x={};["rm","rs","tm","ts","sm","ss","rv","sv"].forEach(f=>x[f]=+document.getElementById("tb-"+li+"-"+key+"-"+f).value||0);rows[key]=x;let c=calc(x);jour+=c.montant;revente+=c.revente});
-     let verse=+document.getElementById("tb-"+li+"-verse").value||0,anc=ancien(nom),total=jour+anc,reliquat=Math.max(0,total-verse);
-     let val={date:curDate,nom,rows,verse,ancien:anc,totalJour:jour,total,reliquat,revente};
-     btn.disabled=true;btn.textContent="Enregistrement…";
-     try{let ex=recOf(nom);
-       if(ex){await api("/rest/v1/donnees?id=eq."+ex.id,{method:"PATCH",body:JSON.stringify({valeur:val})});ex.valeur=val}
-       else{let id=Date.now()+"-"+Math.random().toString(36).slice(2,10);await api("/rest/v1/donnees",{method:"POST",body:JSON.stringify({id,boulangerie_id:cache.bid,collection:"encaissements_touba",valeur:val})});cache.recs.push({id,collection:"encaissements_touba",valeur:val})}
-       document.getElementById("tb-msg-"+li).textContent="Enregistré. Jour "+fmt(jour)+" + ancien "+fmt(anc)+" − versé "+fmt(verse)+" = reliquat "+fmt(reliquat)+" FCFA";
-     }catch(e){document.getElementById("tb-msg-"+li).textContent="Erreur : "+e.message}
-     btn.disabled=false;btn.textContent="Enregistrer "+nom;
-   });
- }
- main.prepend(div);
+ if(!state)initState();
+ let old=document.getElementById("touba-livreurs");if(old)old.remove();
+ [...main.children].forEach(c=>{c.style.display="none"});
+ let div=document.createElement("section");div.id="touba-livreurs";
+ div.style.cssText="background:#fff8ec;color:#2b0d05;font-family:Inter,Segoe UI,Arial,sans-serif";
+ let ns=names(),tot={jour:0,total:0,verse:0,reliquat:0,revente:0},per={};
+ ns.forEach(n=>{let jour=0,rev=0;["kg","bag"].forEach(k=>{let c=calc(state[n].rows[k]);jour+=c.montant;rev+=c.revente});
+  let anc=ancien(n),verse=+state[n].verse||0,total=jour+anc,rel=Math.max(0,total-verse);
+  per[n]={jour,rev,anc,verse,total,rel};tot.jour+=jour;tot.total+=total;tot.verse+=verse;tot.reliquat+=rel;tot.revente+=rev});
+ let h='<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px"><div><div style="font-size:11px;letter-spacing:1.7px;color:#a30014;font-weight:900">SUIVI DES OPÉRATIONS COMMERCIALES</div><h1 style="margin:4px 0;color:#4a1408;font-size:28px">Tableau de gestion des livreurs</h1><div style="color:#5b4636;font-weight:600">Suivi des quantités, ventes, règlements et reventes — Boulangerie Touba Boustane</div></div>'
+ +'<label style="font-weight:800">Date <input id="tb-date" type="date" value="'+curDate+'" style="padding:9px;border:2px solid #d9a441;border-radius:10px;font-weight:800"></label></div>';
+ h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px">'
+ +[["Ventes du jour",tot.jour,"Montants des ventes des livreurs · FCFA"],["Montant total à régler",tot.total,"Ventes du jour + ancien reliquat automatique · FCFA"],["Montant versé",tot.verse,"Total des versements enregistrés · FCFA"],["Reliquat restant",tot.reliquat,"Solde restant à recouvrer · FCFA"]].map(x=>'<div style="background:#fff;border:1px solid #e8c88f;border-radius:15px;padding:16px;box-shadow:0 12px 34px rgba(74,20,8,.12)"><div style="font-size:11px;color:#5b4636;font-weight:800;text-transform:uppercase">'+x[0]+'</div><div style="font-size:26px;font-weight:900;color:#4a1408;margin:8px 0 2px">'+fmt(x[1])+'</div><div style="font-size:11px;color:#5b4636">'+x[2]+'</div></div>').join("")+'</div>';
+ // Tableau 01
+ h+='<div style="background:#fff;border:1px solid #e8c88f;border-radius:15px;box-shadow:0 12px 34px rgba(74,20,8,.12);margin-bottom:22px;overflow:hidden"><div style="padding:18px 20px;border-bottom:1px solid #e8c88f;display:flex;gap:12px;align-items:center"><span style="background:#fff3d6;color:#a30014;font-weight:900;border-radius:10px;padding:8px 10px">01</span><div><h2 style="margin:0;color:#4a1408">Tableau principal des livreurs</h2><div style="font-size:12px;color:#5b4636">Mouvements matin / soir, quantités vendues et situation financière</div></div><span style="margin-left:auto;background:#fff3d6;color:#7a2d12;font-weight:800;border-radius:99px;padding:7px 12px;font-size:12px">Données de suivi</span></div><div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;min-width:1180px">';
+ h+='<tr><th rowspan="2" '+th+'>Prénoms et nom</th><th rowspan="2" '+th+'>Variétés</th><th colspan="2" '+th+'>Quantités reçues</th><th colspan="2" '+th+'>Quantités retours</th><th colspan="2" '+th+'>Quantités restants</th><th colspan="2" '+th+'>Quantités rations</th><th colspan="2" '+th+'>Quantités vendues</th><th rowspan="2" '+th+'>Prix unitaire</th><th rowspan="2" '+th+'>Montant variétés</th><th rowspan="2" '+th+'>Montant du jour</th><th rowspan="2" '+th+'>Ancien reliquat automatique</th><th rowspan="2" '+th+'>Montant total</th><th rowspan="2" '+th+'>Montant versé</th><th rowspan="2" '+th+'>Total reliquat</th></tr>';
+ h+='<tr>'+Array(5).fill('<th '+th+'>Matin</th><th '+th+'>Soir</th>').join("")+'</tr>';
+ ns.forEach(n=>{[["kg","Pains 1 Kg"],["bag","P. Baguette"]].forEach(([k,label],i)=>{
+   let x=state[n].rows[k]||{},c=calc(x);
+   h+='<tr>';
+   if(i===0)h+='<td rowspan="2" '+td+' style="padding:8px 6px;border:1px solid #f0dcb4;text-align:left;font-weight:900;color:#4a1408;background:#fffdf7">'+n+'</td>';
+   h+='<td '+td+'>'+label+'</td><td '+td+'>'+inp(n,k,"rm",x.rm)+'</td><td '+td+'>'+inp(n,k,"rs",x.rs)+'</td><td '+td+'>'+inp(n,k,"tm",x.tm)+'</td><td '+td+'>'+inp(n,k,"ts",x.ts)+'</td><td '+td+'>'+inp(n,k,"sm",x.sm)+'</td><td '+td+'>'+inp(n,k,"ss",x.ss)+'</td><td '+td+'>'+c.ratM+'</td><td '+td+'>'+c.ratS+'</td><td '+td+'>'+c.vM+'</td><td '+td+'>'+c.vS+'</td><td '+td+'>110</td><td '+td+'>'+fmt(c.montant)+'</td>';
+   if(i===0)h+='<td rowspan="2" '+td+'>'+fmt(per[n].jour)+'</td><td rowspan="2" '+td+'>'+fmt(per[n].anc)+'</td><td rowspan="2" '+td+'>'+fmt(per[n].total)+'</td><td rowspan="2" '+td+'><input data-n="'+n+'" data-verse="1" type="number" min="0" value="'+per[n].verse+'" style="width:84px;padding:8px 2px;border:1px solid #e8c88f;border-radius:8px;text-align:center;font-weight:800;font-size:15px"></td><td rowspan="2" '+td+'>'+fmt(per[n].rel)+'</td>';
+   h+='</tr>'})});
+ h+='</table></div><div style="padding:13px 18px;color:#5b4636;font-weight:600">Ancien reliquat automatique : le reliquat restant de la veille devient l’ancien reliquat du jour. Vendus = reçues − retours − restants − rations.</div></div>';
+ // Tableau 02
+ h+='<div style="background:#fff;border:1px solid #e8c88f;border-radius:15px;box-shadow:0 12px 34px rgba(74,20,8,.12);margin-bottom:22px;overflow:hidden"><div style="padding:18px 20px;border-bottom:1px solid #e8c88f;display:flex;gap:12px;align-items:center"><span style="background:#fff3d6;color:#a30014;font-weight:900;border-radius:10px;padding:8px 10px">02</span><div><h2 style="margin:0;color:#4a1408">Revente des retours et des restants</h2><div style="font-size:12px;color:#5b4636">Valorisation des pains retournés et des quantités restantes revendues — aux livreurs</div></div><span style="margin-left:auto;background:#fff3d6;color:#7a2d12;font-weight:800;border-radius:99px;padding:7px 12px;font-size:12px">Suivi des reventes</span></div><div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;min-width:980px">';
+ h+='<tr><th rowspan="2" '+th+'>Prénoms et nom</th><th rowspan="2" '+th+'>Variétés</th><th colspan="2" '+th+'>Quantités retours</th><th colspan="2" '+th+'>Quantités restants</th><th rowspan="2" '+th+'>Retours vendus</th><th rowspan="2" '+th+'>Prix retour</th><th rowspan="2" '+th+'>Montant retours</th><th rowspan="2" '+th+'>Restants vendus</th><th rowspan="2" '+th+'>Prix restant</th><th rowspan="2" '+th+'>Montant restants</th><th rowspan="2" '+th+'>Total revente</th></tr><tr><th '+th+'>Matin</th><th '+th+'>Soir</th><th '+th+'>Matin</th><th '+th+'>Soir</th></tr>';
+ ns.forEach(n=>{[["kg","Pains 1 Kg"],["bag","P. Baguette"]].forEach(([k,label],i)=>{
+   let x=state[n].rows[k]||{};
+   h+='<tr>';if(i===0)h+='<td rowspan="2" style="padding:8px 6px;border:1px solid #f0dcb4;text-align:left;font-weight:900;color:#4a1408;background:#fffdf7">'+n+'</td>';
+   h+='<td '+td+'>'+label+'</td><td '+td+'>'+(+x.tm||0)+'</td><td '+td+'>'+(+x.ts||0)+'</td><td '+td+'>'+(+x.sm||0)+'</td><td '+td+'>'+(+x.ss||0)+'</td><td '+td+'>'+inp(n,k,"rv",x.rv)+'</td><td '+td+'>150</td><td '+td+'>'+fmt((+x.rv||0)*150)+'</td><td '+td+'>'+inp(n,k,"sv",x.sv)+'</td><td '+td+'>75</td><td '+td+'>'+fmt((+x.sv||0)*75)+'</td><td '+td+'>'+fmt(calc(x).revente)+'</td></tr>'})});
+ h+='</table></div><div style="padding:13px 18px;display:flex;justify-content:space-between;font-weight:800;color:#4a1408"><span>Total revente enregistré (aux livreurs)</span><span>'+fmt(tot.revente)+' FCFA</span></div></div>';
+ h+='<button id="tb-save" style="background:#a30014;color:#fff;border:0;border-radius:13px;padding:14px 24px;font-weight:900;font-size:16px;cursor:pointer">Enregistrer</button> <span id="tb-msg" style="font-weight:800;color:#1d7a3a"></span>';
+ div.innerHTML=h;main.prepend(div);
+ div.querySelector("#tb-date").onchange=e=>{curDate=e.target.value;state=null;render()};
+ div.querySelectorAll("input[data-n]").forEach(el=>el.onchange=()=>{
+   let n=el.dataset.n;if(el.dataset.verse)state[n].verse=+el.value||0;
+   else{state[n].rows[el.dataset.k]=state[n].rows[el.dataset.k]||{};state[n].rows[el.dataset.k][el.dataset.f]=+el.value||0}
+   render()});
+ div.querySelector("#tb-save").onclick=async e=>{
+   e.target.disabled=true;e.target.textContent="Enregistrement…";
+   try{for(let n of ns){let val={date:curDate,nom:n,rows:state[n].rows,verse:per[n].verse,ancien:per[n].anc,totalJour:per[n].jour,total:per[n].total,reliquat:per[n].rel,revente:per[n].rev};
+     let ex=recOf(n);
+     if(ex){await api("/rest/v1/donnees?id=eq."+ex.id,{method:"PATCH",body:JSON.stringify({valeur:val})});ex.valeur=val}
+     else{let id=Date.now()+"-"+Math.random().toString(36).slice(2,10);await api("/rest/v1/donnees",{method:"POST",body:JSON.stringify({id,boulangerie_id:cache.bid,collection:"encaissements_touba",valeur:val})});cache.recs.push({id,collection:"encaissements_touba",valeur:val})}}
+     document.getElementById("tb-msg").textContent="Enregistré.";
+   }catch(err){document.getElementById("tb-msg").textContent="Erreur : "+err.message}
+   e.target.disabled=false;e.target.textContent="Enregistrer"};
 }
 setInterval(async()=>{
  let t=document.body?document.body.innerText.slice(0,900):"";
- if(!/touba\s*boustane/i.test(t)){let o=document.getElementById("touba-livreurs");if(o)o.remove();return}
- let mode=/Encaissements/.test(t)&&!/Tableau de bord\s*\n/.test(t.slice(0,300))?"enc":"dashboard";
- // page title is in header after GESTION BOULANGERIE
- if(/GESTION BOULANGERIE\s*\nEncaissements/.test(t))mode="enc";else if(/GESTION BOULANGERIE\s*\nTableau de bord/.test(t))mode="dashboard";else{let o=document.getElementById("touba-livreurs");if(o)o.remove();return}
- await load();render(mode);
-},1200);
+ let main=document.querySelector("main");
+ if(!/touba\s*boustane/i.test(t)||!/GESTION BOULANGERIE\s*\n(Encaissements|Tableau de bord)/.test(t)){
+   let o=document.getElementById("touba-livreurs");if(o){o.remove();if(main)[...main.children].forEach(c=>c.style.display="")}return}
+ await load();if(cache&&!document.getElementById("touba-livreurs"))render();
+},1000);
 })();
 </script>
 </body>
