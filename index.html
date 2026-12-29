@@ -2379,7 +2379,7 @@ body.menu-ferme header nav[aria-label="Sections"]{display:none!important}
 body.menu-ferme main{margin-left:0!important}
 #btnMenu{position:fixed;left:10px;top:104px;z-index:10002;width:52px;height:52px;border-radius:12px;border:2px solid #d9a441;background:#4a1408;color:#fff7e8;font-size:25px;font-weight:900;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 main{transition:margin-left .2s ease}
-</style><script>window.__golfOk=function(){var d=new Date();return d.getFullYear()===2026&&d.getMonth()===11&&d.getDate()===29&&/mamoude/i.test(document.body?document.body.innerText:"")&&/golf/i.test(document.body?document.body.innerText:"")};</script></head>
+</style><script>window.__golfOk=function(){var d=new Date();if(!(d.getFullYear()===2026&&d.getMonth()===11&&d.getDate()===29))return false;var t=document.body?document.body.innerText:"";var sel=document.querySelector("select");if(sel&&sel.selectedOptions&&sel.selectedOptions[0])t+=" "+sel.selectedOptions[0].text;return /golf/i.test(t)&&(/mamoude/i.test(t)||/patron/i.test(t))};</script></head>
 <body>
   <div id="root"></div>
   
@@ -2874,8 +2874,8 @@ let[z,K]=C.useState(Yn()),[local,setLocal]=C.useState({}),[showNew,setShowNew]=C
 C.useEffect(()=>{setLocal({});setShowFin(!1);setFinDone(!1)},[z]);
 let Z=u&&u.length>0?u:j4,lotLocked=(f||[]).some((v)=>v.value.fin&&String(v.value.date)>=z),deverrouille=(f||[]).some((v)=>v.value.deverrouille&&String(v.value.date)>=z),locked=(Rl(Q,z)||lotLocked)&&!deverrouille&&!(window.__golfOk&&window.__golfOk());
 let T=new Date(z+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-let venteOf=(p)=>(f||[]).find((v)=>String(v.value.date)===z&&(v.value.produitId===p.id||(!v.value.produitId&&String(v.value.nom||"").trim().toLowerCase()===String(p.value.nom||"").trim().toLowerCase())));
-let prevOf=(p)=>(f||[]).filter((v)=>String(v.value.date)<z&&(v.value.produitId===p.id||(!v.value.produitId&&String(v.value.nom||"").trim().toLowerCase()===String(p.value.nom||"").trim().toLowerCase()))).sort((a,b)=>String(b.value.date).localeCompare(String(a.value.date)))[0];
+let venteOf=(p)=>(f||[]).filter((v)=>String(v.value.date)===z&&(v.value.produitId===p.id||String(v.value.nom||"").trim().toLowerCase()===String(p.value.nom||"").trim().toLowerCase())).sort((a,b)=>((+b.value.nombre||0)+(+b.value.retour||0))-((+a.value.nombre||0)+(+a.value.retour||0)))[0];
+let prevOf=(p)=>(f||[]).filter((v)=>String(v.value.date)<z&&(v.value.produitId===p.id||(String(v.value.nom||"").trim().toLowerCase()===String(p.value.nom||"").trim().toLowerCase()))).sort((a,b)=>String(b.value.date).localeCompare(String(a.value.date)))[0];
 let carryOf=(p)=>{let pv=prevOf(p);return!pv||pv.value.fin?0:+pv.value.retour||0};
 let rowOf=(p)=>{let v=venteOf(p),carry=carryOf(p),base={nombre:v?(v.value.nombre!==void 0&&v.value.nombre!==null?+v.value.nombre||0:(+v.value.quantite||0)+(+v.value.retour||0)):carry,retour:v?+v.value.retour||0:carry,prix:v&&+v.value.prix?+v.value.prix:+p.value.prix||0};return{...base,...(local[p.id]||{})}};
 let rows=Z.map((p)=>{let r=rowOf(p),vendu=Math.max(0,r.nombre-r.retour);return{p,r,vendu,somme:vendu*r.prix}});
@@ -2892,7 +2892,7 @@ let inPeriod=(dt)=>String(dt)>=Y.start&&String(dt)<=Y.end;
 let deps=(o||[]).filter((x)=>(x.value.categorie==="Pâtisserie"||x.value.patisserie)&&inPeriod(x.value.date)).sort((a,b)=>String(b.value.date).localeCompare(String(a.value.date)));
 let totalDep=deps.reduce((a,x)=>a+(+x.value.montant||0),0);
 let prevFinDate=(f||[]).filter((v)=>v.value.fin&&String(v.value.date)<z).map((v)=>String(v.value.date)).sort().pop()||"";
-let recapRows=Z.map((p)=>{let past=(f||[]).filter((v)=>String(v.value.date)>prevFinDate&&String(v.value.date)<z&&(v.value.produitId===p.id||(!v.value.produitId&&String(v.value.nom||"").trim().toLowerCase()===String(p.value.nom||"").trim().toLowerCase())));
+let recapRows=Z.map((p)=>{let past=(f||[]).filter((v)=>String(v.value.date)>prevFinDate&&String(v.value.date)<z&&(v.value.produitId===p.id||(String(v.value.nom||"").trim().toLowerCase()===String(p.value.nom||"").trim().toLowerCase())));
 let cur=rows.find((x)=>x.p.id===p.id);
 let vendu=past.reduce((a,v)=>a+(+v.value.quantite||0),0)+(cur?cur.vendu:0);
 let somme=past.reduce((a,v)=>a+(+v.value.montant||0),0)+(cur?cur.somme:0);
