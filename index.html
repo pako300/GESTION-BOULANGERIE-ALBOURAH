@@ -3002,7 +3002,7 @@ function render(mode){mode=mode||"enc";
  document.body.classList.add("tb-mode");
  if(!document.getElementById("tb-style")){let st=document.createElement("style");st.id="tb-style";st.textContent="body.tb-mode main>*:not(#touba-livreurs){display:none!important}";document.head.appendChild(st)}
  let div=document.createElement("section");div.id="touba-livreurs";div.dataset.mode=mode;
- div.style.cssText="background:#fff8ec;color:#2b0d05;font-family:Inter,Segoe UI,Arial,sans-serif";
+ div.style.cssText="background:#fff8ec;color:#2b0d05;font-family:Inter,Segoe UI,Arial,sans-serif";if(mode==="enc"){div.style.maxWidth="1100px";div.style.margin="0 auto"}
  let ns=names(),tot={jour:0,total:0,verse:0,reliquat:0,revente:0},per={};
  ns.forEach(n=>{let jour=0,rev=0;["kg","bag"].forEach(k=>{let c=calc(state[n].rows[k]);jour+=c.montant;rev+=c.revente});
   let anc=ancien(n),verse=+state[n].verse||0,total=jour+anc,rel=Math.max(0,total-verse);
@@ -3011,12 +3011,49 @@ function render(mode){mode=mode||"enc";
  +'<label style="font-weight:800">Date <input id="tb-date" type="date" value="'+curDate+'" style="padding:9px;border:2px solid #d9a441;border-radius:10px;font-weight:800"></label></div>';
  h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px">'
  +[["Ventes du jour",tot.jour,"Montants des ventes des livreurs · FCFA"],["Montant total à régler",tot.total,"Ventes du jour + ancien reliquat automatique · FCFA"],["Montant versé",tot.verse,"Total des versements enregistrés · FCFA"],["Reliquat restant",tot.reliquat,"Solde restant à recouvrer · FCFA"]].map(x=>'<div style="background:#fff;border:1px solid #e8c88f;border-radius:15px;padding:16px;box-shadow:0 12px 34px rgba(74,20,8,.12)"><div style="font-size:11px;color:#5b4636;font-weight:800;text-transform:uppercase">'+x[0]+'</div><div style="font-size:26px;font-weight:900;color:#4a1408;margin:8px 0 2px">'+fmt(x[1])+'</div><div style="font-size:11px;color:#5b4636">'+x[2]+'</div></div>').join("")+'</div>';
+
+
  if(mode==="dashboard"){
    h+='<div style="background:#fff;border:1px solid #e8c88f;border-radius:15px;box-shadow:0 12px 34px rgba(74,20,8,.12);overflow:hidden;margin-bottom:22px"><div style="padding:18px 20px;border-bottom:1px solid #e8c88f"><h2 style="margin:0;color:#4a1408">Situation des livreurs — aujourd’hui</h2></div><div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;min-width:760px"><tr><th '+th+'>Prénoms et nom</th><th '+th+'>Montant du jour</th><th '+th+'>Ancien reliquat</th><th '+th+'>Montant total</th><th '+th+'>Montant versé</th><th '+th+'>Total reliquat</th><th '+th+'>Revente retours/restants</th></tr>';
    ns.forEach(n=>{h+='<tr><td style="padding:10px;border:1px solid #f0dcb4;font-weight:900;color:#4a1408">'+n+'</td><td '+td+'>'+fmt(per[n].jour)+'</td><td '+td+'>'+fmt(per[n].anc)+'</td><td '+td+'>'+fmt(per[n].total)+'</td><td '+td+'>'+fmt(per[n].verse)+'</td><td '+td+'>'+fmt(per[n].rel)+'</td><td '+td+'>'+fmt(per[n].rev)+'</td></tr>'});
    h+='</table></div><div style="padding:13px 18px;color:#5b4636;font-weight:600">La revente des retours et des restants appartient aux livreurs.</div></div>';
    div.innerHTML=h;main.prepend(div);
-   div.querySelector("#tb-date").onchange=e=>{curDate=e.target.value;state=null;let o=document.getElementById("touba-livreurs");if(o)o.remove();render(mode)};
+   div.querySelector("#tb-date").onchange=e=>{curDate=e.target.value;state=null;div.remove();render(mode)};
+   return;
+ }
+ if(mode==="enc"){
+   if(!window.__tbSel||!ns.includes(window.__tbSel))window.__tbSel=ns[0];
+   let n=window.__tbSel;
+   h+='<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px">'
+     +ns.map(c=>'<button data-client="'+c+'" style="flex:1 1 140px;padding:14px 12px;border-radius:14px;cursor:pointer;font-weight:900;font-size:16px;'+(c===n?'background:linear-gradient(120deg,#a30014,#7a2d12);color:#ffe9c9;border:2px solid #d9a441;box-shadow:0 10px 24px rgba(163,0,20,.25)':'background:#fff;color:#4a1408;border:2px solid #e8c88f')+'">'+c+'<div style="font-size:12px;font-weight:800;opacity:.85;margin-top:3px">Reliquat '+fmt(per[c].rel)+' FCFA</div></button>').join("")+'</div>';
+   const cell='style="padding:8px;border:1px solid #f0dcb4;text-align:center;font-weight:800;background:#fff;width:33%"';
+   const lab='style="padding:11px;border:1px solid #f0dcb4;text-align:left;font-weight:800;color:#4a1408;background:#fff8ec;width:34%"';
+   const big=(k,f,v)=>'<input data-n="'+n+'" data-k="'+k+'" data-f="'+f+'" type="number" min="0" value="'+(v||0)+'" style="width:100%;box-sizing:border-box;padding:11px 2px;border:2px solid #e8c88f;border-radius:10px;text-align:center;font-weight:800;font-size:16px;background:#fff">';
+   const row=(label,fn)=>'<tr><td '+lab+'>'+label+'</td><td '+cell+'>'+fn("kg")+'</td><td '+cell+'>'+fn("bag")+'</td></tr>';
+   const sec=t=>'<tr><td colspan="3" style="padding:11px 12px;background:#7a2d12;color:#ffe9c9;font-weight:900;text-align:left">'+t+'</td></tr>';
+   h+='<div style="background:#fff;border:1px solid #e8c88f;border-radius:16px;box-shadow:0 10px 26px rgba(74,20,8,.10);overflow:hidden;margin-bottom:16px">'
+     +'<div style="background:linear-gradient(120deg,#4a1408,#7a2d12);color:#ffe9c9;padding:16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong style="font-size:20px">'+n+'</strong><span style="font-weight:800">Reliquat : '+fmt(per[n].rel)+' FCFA</span></div>'
+     +'<table style="border-collapse:collapse;width:100%"><tr><td style="padding:12px;border:1px solid #e8c88f;background:#f3e2bd;color:#4a1408;font-weight:900;text-align:left">Détails</td><td style="padding:12px;border:1px solid #e8c88f;background:#f3e2bd;color:#4a1408;font-weight:900;text-align:center">Pains 1 Kg</td><td style="padding:12px;border:1px solid #e8c88f;background:#f3e2bd;color:#4a1408;font-weight:900;text-align:center">P. Baguette</td></tr>';
+   h+=sec("Quantités · prix 110 FCFA");
+   [["Reçus matin","rm"],["Reçus soir","rs"],["Retours matin","tm"],["Retours soir","ts"],["Restants matin","sm"],["Restants soir","ss"]].forEach(([label,f])=>{
+     h+=row(label,k=>big(k,f,(state[n].rows[k]||{})[f]))});
+   h+=row("Rations",k=>{let c=calc(state[n].rows[k]);return c.ratM+c.ratS});
+   h+=row("Vendus",k=>{let c=calc(state[n].rows[k]);return c.vM+c.vS});
+   h+=row("Montant",k=>fmt(calc(state[n].rows[k]).montant)+" FCFA");
+   h+=sec("Revente des retours et des restants · aux livreurs");
+   h+=row("Retours vendus · 150",k=>big(k,"rv",(state[n].rows[k]||{}).rv));
+   h+=row("Restants vendus · 75",k=>big(k,"sv",(state[n].rows[k]||{}).sv));
+   h+=row("Total revente",k=>fmt(calc(state[n].rows[k]).revente)+" FCFA");
+   h+=sec("Situation financière");
+   h+='<tr><td '+lab+'>Montant du jour</td><td colspan="2" '+cell+'>'+fmt(per[n].jour)+' FCFA</td></tr>';
+   h+='<tr><td '+lab+'>Ancien reliquat automatique</td><td colspan="2" '+cell+'>'+fmt(per[n].anc)+' FCFA</td></tr>';
+   h+='<tr><td '+lab+'>Montant total</td><td colspan="2" '+cell+'>'+fmt(per[n].total)+' FCFA</td></tr>';
+   h+='<tr><td '+lab+'>Montant versé</td><td colspan="2" '+cell+'><input data-n="'+n+'" data-verse="1" type="number" min="0" value="'+per[n].verse+'" style="width:100%;box-sizing:border-box;padding:11px 2px;border:2px solid #d9a441;border-radius:10px;text-align:center;font-weight:900;font-size:16px;background:#fff"></td></tr>';
+   h+='<tr><td '+lab+'>Total reliquat</td><td colspan="2" style="padding:11px;border:1px solid #f0dcb4;text-align:center;font-weight:900;font-size:18px;color:#a30014;background:#fff3d6">'+fmt(per[n].rel)+' FCFA</td></tr>';
+   h+='</table></div>';
+   h+='<button id="tb-save" style="width:100%;background:#a30014;color:#fff;border:0;border-radius:13px;padding:15px;font-weight:900;font-size:17px;cursor:pointer">Enregistrer</button> <span id="tb-msg" style="font-weight:800;color:#1d7a3a"></span>';
+   div.innerHTML=h;main.prepend(div);bind(div,mode,ns,per);
+   div.querySelectorAll("[data-client]").forEach(b=>b.onclick=()=>{window.__tbSel=b.dataset.client;div.remove();render(mode)});
    return;
  }
  // Tableau 01
@@ -3040,21 +3077,8 @@ function render(mode){mode=mode||"enc";
    h+='<td '+td+'>'+label+'</td><td '+td+'>'+(+x.tm||0)+'</td><td '+td+'>'+(+x.ts||0)+'</td><td '+td+'>'+(+x.sm||0)+'</td><td '+td+'>'+(+x.ss||0)+'</td><td '+td+'>'+inp(n,k,"rv",x.rv)+'</td><td '+td+'>150</td><td '+td+'>'+fmt((+x.rv||0)*150)+'</td><td '+td+'>'+inp(n,k,"sv",x.sv)+'</td><td '+td+'>75</td><td '+td+'>'+fmt((+x.sv||0)*75)+'</td><td '+td+'>'+fmt(calc(x).revente)+'</td></tr>'})});
  h+='</table></div><div style="padding:13px 18px;display:flex;justify-content:space-between;font-weight:800;color:#4a1408"><span>Total revente enregistré (aux livreurs)</span><span>'+fmt(tot.revente)+' FCFA</span></div></div>';
  h+='<button id="tb-save" style="background:#a30014;color:#fff;border:0;border-radius:13px;padding:14px 24px;font-weight:900;font-size:16px;cursor:pointer">Enregistrer</button> <span id="tb-msg" style="font-weight:800;color:#1d7a3a"></span>';
- div.innerHTML=h;main.prepend(div);
- div.querySelector("#tb-date").onchange=e=>{curDate=e.target.value;state=null;div.remove();render(mode)};
- div.querySelectorAll("input[data-n]").forEach(el=>el.onchange=()=>{
-   let n=el.dataset.n;if(el.dataset.verse)state[n].verse=+el.value||0;
-   else{state[n].rows[el.dataset.k]=state[n].rows[el.dataset.k]||{};state[n].rows[el.dataset.k][el.dataset.f]=+el.value||0}
-   div.remove();render(mode)});
- div.querySelector("#tb-save").onclick=async e=>{
-   e.target.disabled=true;e.target.textContent="Enregistrement…";
-   try{for(let n of ns){let val={date:curDate,nom:n,rows:state[n].rows,verse:per[n].verse,ancien:per[n].anc,totalJour:per[n].jour,total:per[n].total,reliquat:per[n].rel,revente:per[n].rev};
-     let ex=recOf(n);
-     if(ex){await api("/rest/v1/donnees?id=eq."+ex.id,{method:"PATCH",body:JSON.stringify({valeur:val})});ex.valeur=val}
-     else{let id=Date.now()+"-"+Math.random().toString(36).slice(2,10);await api("/rest/v1/donnees",{method:"POST",body:JSON.stringify({id,boulangerie_id:cache.bid,collection:"encaissements_touba",valeur:val})});cache.recs.push({id,collection:"encaissements_touba",valeur:val})}}
-     document.getElementById("tb-msg").textContent="Enregistré.";
-   }catch(err){document.getElementById("tb-msg").textContent="Erreur : "+err.message}
-   e.target.disabled=false;e.target.textContent="Enregistrer"};
+ div.innerHTML=h;main.prepend(div);bind(div,mode,ns,per);
+
 }
 setInterval(async()=>{
  let t=document.body?document.body.innerText.slice(0,900):"";
@@ -3065,6 +3089,5 @@ setInterval(async()=>{
  await load();if(cache)render(mode);
 },1000);
 })();
-</script>
-</body>
+</script></body>
 </html>
