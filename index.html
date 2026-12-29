@@ -3101,7 +3101,7 @@ function render(mode){mode=mode||"enc";
 }
 document.addEventListener("click",e=>{let b=e.target.closest&&e.target.closest("[data-client]");if(!b)return;window.__tbSel=b.dataset.client;let o=document.getElementById("touba-livreurs");if(o)o.remove();if(cache)render("enc")});
 setInterval(async()=>{
- let head=document.querySelector("header")?document.querySelector("header").innerText:"";
+ let head=document.body?document.body.innerText:"";
  let sel=document.querySelector("select");let selText=sel&&sel.selectedOptions&&sel.selectedOptions[0]?sel.selectedOptions[0].text:"";
  let t=head+" "+selText;
  let lines=head.split("\n").map(x=>x.trim());let gi=lines.findIndex(x=>x.toUpperCase().includes("GESTION BOULANGERIE"));let title=gi>=0?(lines[gi+1]||"").trim():"";
