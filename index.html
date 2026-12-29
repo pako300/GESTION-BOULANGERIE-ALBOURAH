@@ -2995,12 +2995,13 @@ function calc(x){x=x||{};let ratM=Math.floor((+x.rm||0)/50),ratS=Math.floor((+x.
 const inp=(n,k,f,v)=>'<input data-n="'+n+'" data-k="'+k+'" data-f="'+f+'" type="number" min="0" value="'+(v||0)+'" style="width:58px;padding:7px 2px;border:1px solid #e8c88f;border-radius:8px;text-align:center;font-weight:700;font-size:15px;background:#fff">';
 const th='style="padding:10px 6px;border:1px solid #e8c88f;background:#f3e2bd;color:#4a1408;font-size:12px;text-transform:uppercase"';
 const td='style="padding:8px 6px;border:1px solid #f0dcb4;text-align:center;font-weight:700;white-space:nowrap"';
-function render(){
+function render(mode){mode=mode||"enc";
  let main=document.querySelector("main");if(!main||!cache)return;
  if(!state)initState();
- let old=document.getElementById("touba-livreurs");if(old)old.remove();
- [...main.children].forEach(c=>{c.style.display="none"});
- let div=document.createElement("section");div.id="touba-livreurs";
+ let old=document.getElementById("touba-livreurs");if(old&&old.dataset.mode===mode)return;if(old)old.remove();
+ document.body.classList.add("tb-mode");
+ if(!document.getElementById("tb-style")){let st=document.createElement("style");st.id="tb-style";st.textContent="body.tb-mode main>*:not(#touba-livreurs){display:none!important}";document.head.appendChild(st)}
+ let div=document.createElement("section");div.id="touba-livreurs";div.dataset.mode=mode;
  div.style.cssText="background:#fff8ec;color:#2b0d05;font-family:Inter,Segoe UI,Arial,sans-serif";
  let ns=names(),tot={jour:0,total:0,verse:0,reliquat:0,revente:0},per={};
  ns.forEach(n=>{let jour=0,rev=0;["kg","bag"].forEach(k=>{let c=calc(state[n].rows[k]);jour+=c.montant;rev+=c.revente});
@@ -3010,6 +3011,14 @@ function render(){
  +'<label style="font-weight:800">Date <input id="tb-date" type="date" value="'+curDate+'" style="padding:9px;border:2px solid #d9a441;border-radius:10px;font-weight:800"></label></div>';
  h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px">'
  +[["Ventes du jour",tot.jour,"Montants des ventes des livreurs · FCFA"],["Montant total à régler",tot.total,"Ventes du jour + ancien reliquat automatique · FCFA"],["Montant versé",tot.verse,"Total des versements enregistrés · FCFA"],["Reliquat restant",tot.reliquat,"Solde restant à recouvrer · FCFA"]].map(x=>'<div style="background:#fff;border:1px solid #e8c88f;border-radius:15px;padding:16px;box-shadow:0 12px 34px rgba(74,20,8,.12)"><div style="font-size:11px;color:#5b4636;font-weight:800;text-transform:uppercase">'+x[0]+'</div><div style="font-size:26px;font-weight:900;color:#4a1408;margin:8px 0 2px">'+fmt(x[1])+'</div><div style="font-size:11px;color:#5b4636">'+x[2]+'</div></div>').join("")+'</div>';
+ if(mode==="dashboard"){
+   h+='<div style="background:#fff;border:1px solid #e8c88f;border-radius:15px;box-shadow:0 12px 34px rgba(74,20,8,.12);overflow:hidden;margin-bottom:22px"><div style="padding:18px 20px;border-bottom:1px solid #e8c88f"><h2 style="margin:0;color:#4a1408">Situation des livreurs — aujourd’hui</h2></div><div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;min-width:760px"><tr><th '+th+'>Prénoms et nom</th><th '+th+'>Montant du jour</th><th '+th+'>Ancien reliquat</th><th '+th+'>Montant total</th><th '+th+'>Montant versé</th><th '+th+'>Total reliquat</th><th '+th+'>Revente retours/restants</th></tr>';
+   ns.forEach(n=>{h+='<tr><td style="padding:10px;border:1px solid #f0dcb4;font-weight:900;color:#4a1408">'+n+'</td><td '+td+'>'+fmt(per[n].jour)+'</td><td '+td+'>'+fmt(per[n].anc)+'</td><td '+td+'>'+fmt(per[n].total)+'</td><td '+td+'>'+fmt(per[n].verse)+'</td><td '+td+'>'+fmt(per[n].rel)+'</td><td '+td+'>'+fmt(per[n].rev)+'</td></tr>'});
+   h+='</table></div><div style="padding:13px 18px;color:#5b4636;font-weight:600">La revente des retours et des restants appartient aux livreurs.</div></div>';
+   div.innerHTML=h;main.prepend(div);
+   div.querySelector("#tb-date").onchange=e=>{curDate=e.target.value;state=null;let o=document.getElementById("touba-livreurs");if(o)o.remove();render(mode)};
+   return;
+ }
  // Tableau 01
  h+='<div style="background:#fff;border:1px solid #e8c88f;border-radius:15px;box-shadow:0 12px 34px rgba(74,20,8,.12);margin-bottom:22px;overflow:hidden"><div style="padding:18px 20px;border-bottom:1px solid #e8c88f;display:flex;gap:12px;align-items:center"><span style="background:#fff3d6;color:#a30014;font-weight:900;border-radius:10px;padding:8px 10px">01</span><div><h2 style="margin:0;color:#4a1408">Tableau principal des livreurs</h2><div style="font-size:12px;color:#5b4636">Mouvements matin / soir, quantités vendues et situation financière</div></div><span style="margin-left:auto;background:#fff3d6;color:#7a2d12;font-weight:800;border-radius:99px;padding:7px 12px;font-size:12px">Données de suivi</span></div><div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;min-width:1180px">';
  h+='<tr><th rowspan="2" '+th+'>Prénoms et nom</th><th rowspan="2" '+th+'>Variétés</th><th colspan="2" '+th+'>Quantités reçues</th><th colspan="2" '+th+'>Quantités retours</th><th colspan="2" '+th+'>Quantités restants</th><th colspan="2" '+th+'>Quantités rations</th><th colspan="2" '+th+'>Quantités vendues</th><th rowspan="2" '+th+'>Prix unitaire</th><th rowspan="2" '+th+'>Montant variétés</th><th rowspan="2" '+th+'>Montant du jour</th><th rowspan="2" '+th+'>Ancien reliquat automatique</th><th rowspan="2" '+th+'>Montant total</th><th rowspan="2" '+th+'>Montant versé</th><th rowspan="2" '+th+'>Total reliquat</th></tr>';
@@ -3032,11 +3041,11 @@ function render(){
  h+='</table></div><div style="padding:13px 18px;display:flex;justify-content:space-between;font-weight:800;color:#4a1408"><span>Total revente enregistré (aux livreurs)</span><span>'+fmt(tot.revente)+' FCFA</span></div></div>';
  h+='<button id="tb-save" style="background:#a30014;color:#fff;border:0;border-radius:13px;padding:14px 24px;font-weight:900;font-size:16px;cursor:pointer">Enregistrer</button> <span id="tb-msg" style="font-weight:800;color:#1d7a3a"></span>';
  div.innerHTML=h;main.prepend(div);
- div.querySelector("#tb-date").onchange=e=>{curDate=e.target.value;state=null;render()};
+ div.querySelector("#tb-date").onchange=e=>{curDate=e.target.value;state=null;div.remove();render(mode)};
  div.querySelectorAll("input[data-n]").forEach(el=>el.onchange=()=>{
    let n=el.dataset.n;if(el.dataset.verse)state[n].verse=+el.value||0;
    else{state[n].rows[el.dataset.k]=state[n].rows[el.dataset.k]||{};state[n].rows[el.dataset.k][el.dataset.f]=+el.value||0}
-   render()});
+   div.remove();render(mode)});
  div.querySelector("#tb-save").onclick=async e=>{
    e.target.disabled=true;e.target.textContent="Enregistrement…";
    try{for(let n of ns){let val={date:curDate,nom:n,rows:state[n].rows,verse:per[n].verse,ancien:per[n].anc,totalJour:per[n].jour,total:per[n].total,reliquat:per[n].rel,revente:per[n].rev};
@@ -3051,8 +3060,9 @@ setInterval(async()=>{
  let t=document.body?document.body.innerText.slice(0,900):"";
  let main=document.querySelector("main");
  if(!/touba\s*boustane/i.test(t)||!/GESTION BOULANGERIE\s*\n(Encaissements|Tableau de bord)/.test(t)){
-   let o=document.getElementById("touba-livreurs");if(o){o.remove();if(main)[...main.children].forEach(c=>c.style.display="")}return}
- await load();if(cache&&!document.getElementById("touba-livreurs"))render();
+   let o=document.getElementById("touba-livreurs");if(o)o.remove();document.body.classList.remove("tb-mode");return}
+ let mode=/GESTION BOULANGERIE\s*\nEncaissements/.test(t)?"enc":"dashboard";
+ await load();if(cache)render(mode);
 },1000);
 })();
 </script>
