@@ -3009,14 +3009,33 @@ function render(mode){mode=mode||"enc";
   per[n]={jour,rev,anc,verse,total,rel};tot.jour+=jour;tot.total+=total;tot.verse+=verse;tot.reliquat+=rel;tot.revente+=rev});
  let h='<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px"><div><div style="font-size:11px;letter-spacing:1.7px;color:#a30014;font-weight:900">SUIVI DES OPÉRATIONS COMMERCIALES</div><h1 style="margin:4px 0;color:#4a1408;font-size:28px">Tableau de gestion des livreurs</h1><div style="color:#5b4636;font-weight:600">Suivi des quantités, ventes, règlements et reventes — Boulangerie Touba Boustane</div></div>'
  +'<label style="font-weight:800">Date <input id="tb-date" type="date" value="'+curDate+'" style="padding:9px;border:2px solid #d9a441;border-radius:10px;font-weight:800"></label></div>';
- h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px">'
- +[["Ventes du jour",tot.jour,"Montants des ventes des livreurs · FCFA"],["Montant total à régler",tot.total,"Ventes du jour + ancien reliquat automatique · FCFA"],["Montant versé",tot.verse,"Total des versements enregistrés · FCFA"],["Reliquat restant",tot.reliquat,"Solde restant à recouvrer · FCFA"]].map(x=>'<div style="background:#fff;border:1px solid #e8c88f;border-radius:15px;padding:16px;box-shadow:0 12px 34px rgba(74,20,8,.12)"><div style="font-size:11px;color:#5b4636;font-weight:800;text-transform:uppercase">'+x[0]+'</div><div style="font-size:26px;font-weight:900;color:#4a1408;margin:8px 0 2px">'+fmt(x[1])+'</div><div style="font-size:11px;color:#5b4636">'+x[2]+'</div></div>').join("")+'</div>';
+ h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:20px">'
+ +[["💰","Ventes du jour",tot.jour,"Montants des ventes des livreurs","#a30014"],["🧾","Montant total à régler",tot.total,"Ventes du jour + ancien reliquat","#7a2d12"],["✅","Montant versé",tot.verse,"Total des versements enregistrés","#177245"],["⚠️","Reliquat restant",tot.reliquat,"Solde restant à recouvrer","#b7791f"]].map(x=>'<div style="position:relative;background:linear-gradient(160deg,#fff,#fff8ec);border:1px solid #e8c88f;border-top:6px solid '+x[4]+';border-radius:18px;padding:18px;box-shadow:0 14px 34px rgba(74,20,8,.13);overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="font-size:11px;color:#5b4636;font-weight:900;text-transform:uppercase;letter-spacing:.8px">'+x[1]+'</div><div style="width:42px;height:42px;border-radius:13px;background:'+x[4]+';display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 8px 18px rgba(74,20,8,.22)">'+x[0]+'</div></div><div style="font-size:31px;font-weight:900;color:#4a1408;margin:10px 0 2px;line-height:1">'+fmt(x[2])+' <span style="font-size:13px;color:#a30014">FCFA</span></div><div style="font-size:12px;color:#5b4636;font-weight:600">'+x[3]+'</div></div>').join("")+'</div>';
 
 
  if(mode==="dashboard"){
-   h+='<div style="background:#fff;border:1px solid #e8c88f;border-radius:15px;box-shadow:0 12px 34px rgba(74,20,8,.12);overflow:hidden;margin-bottom:22px"><div style="padding:18px 20px;border-bottom:1px solid #e8c88f"><h2 style="margin:0;color:#4a1408">Situation des livreurs — aujourd’hui</h2></div><div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;min-width:760px"><tr><th '+th+'>Prénoms et nom</th><th '+th+'>Montant du jour</th><th '+th+'>Ancien reliquat</th><th '+th+'>Montant total</th><th '+th+'>Montant versé</th><th '+th+'>Total reliquat</th><th '+th+'>Revente retours/restants</th></tr>';
-   ns.forEach(n=>{h+='<tr><td style="padding:10px;border:1px solid #f0dcb4;font-weight:900;color:#4a1408">'+n+'</td><td '+td+'>'+fmt(per[n].jour)+'</td><td '+td+'>'+fmt(per[n].anc)+'</td><td '+td+'>'+fmt(per[n].total)+'</td><td '+td+'>'+fmt(per[n].verse)+'</td><td '+td+'>'+fmt(per[n].rel)+'</td><td '+td+'>'+fmt(per[n].rev)+'</td></tr>'});
-   h+='</table></div><div style="padding:13px 18px;color:#5b4636;font-weight:600">La revente des retours et des restants appartient aux livreurs.</div></div>';
+   let hero=document.querySelector("main img");if(hero&&hero.src)h+='<img src="'+hero.src+'" alt="Boulangerie" style="display:block;width:100%;height:200px;object-fit:cover;border-radius:20px;margin-bottom:16px;border:1px solid #e8c88f">';
+   let stats={};ns.forEach(n=>{let a={recus:0,retours:0,restants:0,rations:0,vendus:0};["kg","bag"].forEach(k=>{let x=state[n].rows[k]||{},c=calc(x);a.recus+=(+x.rm||0)+(+x.rs||0);a.retours+=(+x.tm||0)+(+x.ts||0);a.restants+=(+x.sm||0)+(+x.ss||0);a.rations+=c.ratM+c.ratS;a.vendus+=c.vM+c.vS});stats[n]=a});
+   let S={recus:0,retours:0,restants:0,rations:0,vendus:0};ns.forEach(n=>{for(let k in S)S[k]+=stats[n][k]});
+   const pct=(a,b)=>b?Math.round(a*100/b):0;
+   let tv=pct(S.vendus,S.recus),circ=2*Math.PI*62;
+   let maxM=Math.max(1,...ns.map(n=>per[n].jour));
+   const leg=(c,t,v)=>'<div style="display:flex;align-items:center;gap:8px;font-weight:800;color:#4a1408;font-size:14px"><span style="width:14px;height:14px;border-radius:4px;background:'+c+';display:inline-block"></span>'+t+'<span style="margin-left:auto">'+fmt(v)+'</span></div>';
+   h+='<div style="background:#fff;border:1px solid #e8c88f;border-radius:18px;box-shadow:0 14px 38px rgba(74,20,8,.14);overflow:hidden;margin-bottom:22px">'
+   +'<div style="padding:18px 20px;border-bottom:3px solid #d9a441"><h2 style="margin:0;color:#4a1408;font-size:22px">Statistiques du jour</h2><div style="color:#5b4636;font-weight:600;font-size:13px;margin-top:3px">Diagrammes des ventes, retours, restants et montants par livreur</div></div>'
+   +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;padding:20px">'
+   // Donut
+   +'<div style="background:#fff8ec;border:1px solid #f0dcb4;border-radius:16px;padding:18px"><h3 style="margin:0 0 14px;color:#4a1408">Répartition des pains reçus</h3><div style="display:flex;justify-content:center"><svg width="170" height="170" viewBox="0 0 170 170"><circle cx="85" cy="85" r="62" fill="none" stroke="#f3e2bd" stroke-width="24"/><circle cx="85" cy="85" r="62" fill="none" stroke="#a30014" stroke-width="24" stroke-linecap="round" stroke-dasharray="'+(circ*tv/100)+' '+circ+'" transform="rotate(-90 85 85)"/><text x="85" y="82" text-anchor="middle" font-size="30" font-weight="900" fill="#4a1408">'+tv+' %</text><text x="85" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#5b4636">taux de vente</text></svg></div><div style="display:grid;gap:9px;margin-top:14px">'+leg("#a30014","Vendus",S.vendus)+leg("#d9a441","Retours",S.retours)+leg("#7a2d12","Restants",S.restants)+leg("#c9b18c","Rations",S.rations)+'</div></div>'
+   // Stacked bars per livreur
+   +'<div style="background:#fff8ec;border:1px solid #f0dcb4;border-radius:16px;padding:18px"><h3 style="margin:0 0 16px;color:#4a1408">Vendus, retours et restants par livreur</h3>'
+   +ns.map(n=>{let a=stats[n],b=Math.max(1,a.recus);return '<div style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;font-weight:900;color:#4a1408;margin-bottom:6px"><span>'+n+'</span><span>'+pct(a.vendus,a.recus)+' % vendus</span></div><div style="display:flex;height:26px;border-radius:9px;overflow:hidden;background:#f3e2bd"><div title="Vendus" style="width:'+(a.vendus*100/b)+'%;background:linear-gradient(90deg,#7a2d12,#a30014)"></div><div title="Retours" style="width:'+(a.retours*100/b)+'%;background:#d9a441"></div><div title="Restants" style="width:'+(a.restants*100/b)+'%;background:#4a1408"></div></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#5b4636;margin-top:5px"><span>Vendus '+fmt(a.vendus)+'</span><span>Retours '+fmt(a.retours)+'</span><span>Restants '+fmt(a.restants)+'</span></div></div>'}).join("")
+   +'</div>'
+   // Montants bars
+   +'<div style="background:#fff8ec;border:1px solid #f0dcb4;border-radius:16px;padding:18px"><h3 style="margin:0 0 16px;color:#4a1408">Montant du jour et versé par livreur</h3>'
+   +ns.map(n=>'<div style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;font-weight:900;color:#4a1408;margin-bottom:6px"><span>'+n+'</span><span>'+fmt(per[n].jour)+' FCFA</span></div><div style="height:16px;background:#f3e2bd;border-radius:99px;overflow:hidden"><div style="height:100%;width:'+(per[n].jour*100/maxM)+'%;background:linear-gradient(90deg,#d9a441,#a30014);border-radius:99px"></div></div><div style="height:10px;background:#eee;border-radius:99px;overflow:hidden;margin-top:6px"><div style="height:100%;width:'+(per[n].verse*100/maxM)+'%;background:#177245;border-radius:99px"></div></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#5b4636;margin-top:5px"><span>Versé '+fmt(per[n].verse)+'</span><span style="color:#a30014">Reliquat '+fmt(per[n].rel)+'</span></div></div>').join("")
+   +'<div style="display:grid;gap:8px;margin-top:4px">'+leg("#a30014","Montant du jour",tot.jour)+leg("#177245","Montant versé",tot.verse)+leg("#4a1408","Reliquat restant",tot.reliquat)+'</div></div>'
+   +'</div>'
+   +'</div>';
    div.innerHTML=h;main.prepend(div);
    div.querySelector("#tb-date").onchange=e=>{curDate=e.target.value;state=null;div.remove();render(mode)};
    return;
@@ -3080,13 +3099,15 @@ function render(mode){mode=mode||"enc";
  div.innerHTML=h;main.prepend(div);bind(div,mode,ns,per);
 
 }
+document.addEventListener("click",e=>{let b=e.target.closest&&e.target.closest("[data-client]");if(!b)return;window.__tbSel=b.dataset.client;let o=document.getElementById("touba-livreurs");if(o)o.remove();if(cache)render("enc")});
 setInterval(async()=>{
  let head=document.querySelector("header")?document.querySelector("header").innerText:"";
  let sel=document.querySelector("select");let selText=sel&&sel.selectedOptions&&sel.selectedOptions[0]?sel.selectedOptions[0].text:"";
  let t=head+" "+selText;
- if(!/touba\s*boustane/i.test(t)||!/(Encaissements|Tableau de bord)/.test(head)){
+ let lines=head.split("\n").map(x=>x.trim());let gi=lines.indexOf("GESTION BOULANGERIE");let title=gi>=0?lines[gi+1]:"";
+ if(!/touba\s*boustane/i.test(t)||(title!=="Encaissements"&&title!=="Tableau de bord")){
    let o=document.getElementById("touba-livreurs");if(o)o.remove();document.body.classList.remove("tb-mode");return}
- let mode=/Encaissements/.test(head)?"enc":"dashboard";
+ let mode=title==="Encaissements"?"enc":"dashboard";
  await load();if(cache)render(mode);
 },800);
 })();
