@@ -2995,6 +2995,23 @@ function calc(x){x=x||{};let ratM=Math.floor((+x.rm||0)/50),ratS=Math.floor((+x.
 const inp=(n,k,f,v)=>'<input data-n="'+n+'" data-k="'+k+'" data-f="'+f+'" type="number" min="0" value="'+(v||0)+'" style="width:58px;padding:7px 2px;border:1px solid #e8c88f;border-radius:8px;text-align:center;font-weight:700;font-size:15px;background:#fff">';
 const th='style="padding:10px 6px;border:1px solid #e8c88f;background:#f3e2bd;color:#4a1408;font-size:12px;text-transform:uppercase"';
 const td='style="padding:8px 6px;border:1px solid #f0dcb4;text-align:center;font-weight:700;white-space:nowrap"';
+function bind(div,mode,ns,per){
+ let dt=div.querySelector("#tb-date");if(dt)dt.onchange=e=>{curDate=e.target.value;state=null;div.remove();render(mode)};
+ div.querySelectorAll("input[data-n]").forEach(inp=>{inp.onchange=()=>{let n=inp.dataset.n;if(!state[n])state[n]={rows:{kg:{},bag:{}},verse:0};
+   if(inp.dataset.verse)state[n].verse=+inp.value||0;else{let k=inp.dataset.k;if(!state[n].rows[k])state[n].rows[k]={};state[n].rows[k][inp.dataset.f]=+inp.value||0}
+   div.remove();render(mode)}});
+ let btn=div.querySelector("#tb-save");if(!btn)return;
+ btn.onclick=async()=>{let msg=div.querySelector("#tb-msg");btn.disabled=true;btn.textContent="Enregistrement…";
+  try{
+   if(!cache.bid){let bs=await api("/rest/v1/boulangeries?select=id,nom");let b=(bs||[]).find(x=>/touba\s*boustane/i.test(x.nom||""));if(!b)throw new Error("Boulangerie Touba Boustane introuvable");cache.bid=b.id}
+   for(let n of ns){let valeur={nom:n,date:curDate,rows:state[n].rows,verse:+state[n].verse||0,montantJour:per[n].jour,ancienReliquat:per[n].anc,montantTotal:per[n].total,reliquat:per[n].rel,revente:per[n].rev};
+    let id="touba-"+curDate+"-"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+    await api("/rest/v1/donnees",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:JSON.stringify({id,boulangerie_id:cache.bid,collection:"encaissements_touba",valeur})});
+    let old=recOf(n);if(old){old.valeur=valeur}else cache.recs.push({id,collection:"encaissements_touba",valeur})}
+   btn.textContent="Enregistrer";btn.disabled=false;if(msg){msg.style.color="#1d7a3a";msg.textContent="✓ Enregistré"}
+  }catch(e){btn.textContent="Enregistrer";btn.disabled=false;if(msg){msg.style.color="#a30014";msg.textContent="Erreur : "+e.message}}
+ };
+}
 function render(mode){mode=mode||"enc";
  let main=document.querySelector("main");if(!main||!cache)return;
  if(!state)initState();
