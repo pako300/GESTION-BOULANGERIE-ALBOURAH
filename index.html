@@ -2752,6 +2752,48 @@ b.style.cssText="position:sticky;top:0;z-index:9998;background:#a30014;color:#ff
 b.textContent=(a.type==="essai"?"Essai gratuit : il reste ":"Abonnement : il reste ")+Math.max(jours,0)+" jour"+(jours>1?"s":"")+". Pensez à renouveler.";
 document.body.prepend(b)}}
 
+
+async function ecranRecu(boul,dateFin,montantDefaut,nomsBouls){
+let patronNom="",patronTel="";
+try{let profs=await api("/rest/v1/profils?select=*");let p=profs.find(x=>x.role==="patron"&&(x.id===boul.client_id||x.boulangerie_id===boul.id))||profs.find(x=>x.boulangerie_id===boul.id&&x.role==="patron");if(p){patronNom=p.nom||"";patronTel=p.telephone||""}}catch(e){}
+let d=document.createElement("div");d.id="ecranRecu";
+d.style.cssText="position:fixed;inset:0;z-index:10009;background:rgba(43,13,5,.97);overflow:auto;padding:14px;font-family:system-ui;box-sizing:border-box";
+let champ=(id,label,val,type)=>'<label style="display:block;font-weight:800;color:#4a1408;margin:12px 0 5px;text-align:left">'+label+'</label><input id="'+id+'" type="'+(type||"text")+'" value="'+esc(String(val||""))+'" style="width:100%;box-sizing:border-box;padding:13px;border:2px solid #d9a441;border-radius:13px;font-size:17px;background:#fff;color:#241a12">';
+let aujourd=new Date().toISOString().slice(0,10);
+d.innerHTML='<div style="background:#fff8ec;border:3px solid #d9a441;border-radius:24px;padding:20px;max-width:520px;margin:0 auto;box-sizing:border-box;text-align:center">'
++'<div style="font-size:12px;font-weight:900;letter-spacing:3px;color:#b07d1e">GESTION BOULANGERIE</div>'
++'<h1 style="margin:6px 0;color:#a30014;font-size:25px">Reçu de paiement</h1>'
++champ("r_nom","Nom du patron",patronNom)
++champ("r_tel","Téléphone WhatsApp du patron",patronTel,"tel")
++champ("r_boul","Boulangerie(s)",nomsBouls||boul.nom)
++champ("r_montant","Montant payé (FCFA)",montantDefaut,"number")
++champ("r_date","Date du paiement",aujourd,"date")
++champ("r_fin","Fin abonnement",dateFin,"date")
++'<button id="r_whats" style="width:100%;margin-top:18px;padding:15px;border:0;border-radius:14px;background:#1faa55;color:#fff;font-size:17px;font-weight:900;cursor:pointer">Envoyer le reçu sur WhatsApp</button>'
++'<button id="r_image" style="width:100%;margin-top:9px;padding:15px;border:0;border-radius:14px;background:#4a1408;color:#ffe9c9;font-size:17px;font-weight:900;cursor:pointer">Partager / télécharger image du reçu</button>'
++'<button id="r_fermer" style="width:100%;margin-top:9px;padding:14px;border:0;border-radius:14px;background:#a30014;color:#fff;font-size:17px;font-weight:900;cursor:pointer">Fermer</button></div>';
+document.body.appendChild(d);
+let val=id=>document.getElementById(id).value.trim();
+let fmtD=x=>x?new Date(x+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"-";
+let texte=()=>"🧾 *REÇU DE PAIEMENT*\n*Gestion Boulangerie*\n\nReçu de : "+val("r_nom")+"\nBoulangerie : "+val("r_boul")+"\nMontant payé : "+Number(val("r_montant")||0).toLocaleString("fr-FR")+" FCFA\nDate du paiement : "+fmtD(val("r_date"))+"\nAbonnement valable jusqu'au : "+fmtD(val("r_fin"))+"\n\nMerci pour votre confiance.\nService Technique : 78 359 19 98";
+document.getElementById("r_fermer").onclick=()=>d.remove();
+document.getElementById("r_whats").onclick=()=>{let tel=val("r_tel").replace(/[^0-9]/g,"");if(tel.length===9)tel="221"+tel;window.open("https://wa.me/"+tel+"?text="+encodeURIComponent(texte()),"_blank")};
+document.getElementById("r_image").onclick=async()=>{
+let c=document.createElement("canvas");c.width=900;c.height=1180;let x=c.getContext("2d");
+x.fillStyle="#fff8ec";x.fillRect(0,0,900,1180);x.strokeStyle="#d9a441";x.lineWidth=10;x.strokeRect(25,25,850,1130);
+x.fillStyle="#a30014";x.fillRect(25,25,850,190);
+x.fillStyle="#ffe9c9";x.textAlign="center";x.font="900 34px system-ui";x.fillText("GESTION BOULANGERIE",450,105);
+x.font="900 52px system-ui";x.fillStyle="#fff";x.fillText("Reçu de paiement",450,175);
+x.textAlign="left";x.fillStyle="#4a1408";
+let lignes=[["Reçu de",val("r_nom")],["Boulangerie",val("r_boul")],["Montant payé",Number(val("r_montant")||0).toLocaleString("fr-FR")+" FCFA"],["Date du paiement",fmtD(val("r_date"))],["Abonnement jusqu'au",fmtD(val("r_fin"))]];
+let y=320;lignes.forEach(l=>{x.font="800 30px system-ui";x.fillStyle="#b07d1e";x.fillText(l[0],90,y);x.font="900 40px system-ui";x.fillStyle="#241a12";x.fillText(l[1],90,y+52);y+=140});
+x.textAlign="center";x.font="700 30px system-ui";x.fillStyle="#5b4636";
+x.fillText("Merci pour votre confiance.",450,1060);x.fillText("Service Technique : 78 359 19 98",450,1110);
+c.toBlob(async blob=>{let f=new File([blob],"recu-gestion-boulangerie.png",{type:"image/png"});
+if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:texte()});return}catch(e){}}
+let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="recu-gestion-boulangerie.png";a.click();},"image/png");};
+}
+
 async function ecranAbonnements(){
 let d=document.createElement("div");d.id="adminAbo";
 d.style.cssText="position:fixed;inset:0;z-index:10002;background:rgba(43,13,5,.97);overflow:auto;padding:14px;font-family:system-ui";
@@ -2773,8 +2815,10 @@ return '<div style="background:#fff;border:2px solid #e8c98a;border-radius:16px;
 +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
 +'<button data-abo="essai" data-id="'+b.id+'" data-client="'+(b.client_id||"")+'" style="flex:1;padding:11px;border:0;border-radius:11px;background:#e8a33d;color:#2b0d05;font-weight:900;cursor:pointer">Essai 7 jours</button>'
 +'<button data-abo="payant" data-id="'+b.id+'" data-client="'+(b.client_id||"")+'" style="flex:1;padding:11px;border:0;border-radius:11px;background:#1d7a3a;color:#fff;font-weight:900;cursor:pointer">Payé 1 mois</button>'
++(a&&a.type==="payant"?'<button data-recu="'+b.id+'" style="flex:1;padding:11px;border:0;border-radius:11px;background:#4a1408;color:#ffe9c9;font-weight:900;cursor:pointer">🧾 Reçu</button>':"")
 +'<button data-abo="bloquer" data-id="'+b.id+'" data-client="'+(b.client_id||"")+'" style="flex:1;padding:11px;border:0;border-radius:11px;background:#a30014;color:#fff;font-weight:900;cursor:pointer">Bloquer</button>'
 +'</div></div>'}).join("");
+d.querySelectorAll("[data-recu]").forEach(btn=>btn.onclick=()=>{let b=bouls.find(x=>x.id===btn.dataset.recu);let a=parId[b.id];ecranRecu(b,a?a.date_fin:"",a&&a.montant?a.montant:5000,b.nom)});
 d.querySelectorAll("[data-abo]").forEach(btn=>btn.onclick=async()=>{
 let type=btn.dataset.abo;let fin=new Date();
 if(type==="essai")fin.setDate(fin.getDate()+7);
@@ -2790,7 +2834,7 @@ let valeur={boulangerie_id:b.id,client_id:b.client_id||null,type:type==="bloquer
 try{await api("/rest/v1/abonnements?boulangerie_id=eq."+b.id,{method:"DELETE"})}catch(e){}
 await api("/rest/v1/abonnements",{method:"POST",body:JSON.stringify(valeur)});
 }
-d.remove();ecranAbonnements()}catch(e){btn.textContent="Erreur, réessayer"}})}
+if(type==="payant"){let b=bouls.find(x=>x.id===btn.dataset.id);ecranRecu(b,fin.toISOString().slice(0,10),dejaInstalle?5000:10000,cibles.map(x=>x.nom).join(", "))}else{d.remove();ecranAbonnements()}}catch(e){btn.textContent="Erreur, réessayer"}})}
 
 /* Protections clients : corbeille, sauvegardes, journal */
 const COL_PROT=["corbeille","sauvegardes","journal_actions"];
