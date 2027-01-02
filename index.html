@@ -3284,5 +3284,48 @@ if(touba&&label.endsWith("Production"))ouvrir();
 else{var o=$("touba-production");if(o)o.remove();document.body.classList.remove("prod-mode")}},800);
 })();
 </script>
+
+<script>
+(function(){
+var DEFAUT={varietes:[["Pains 1 kg",190,100],["Baguettes",190,100],["Campes 100",110,58],["Petits pains",55,29]],
+produits:[["Farine",15000,null],["Levure",750,1.50],["Améliorant",1800,0.50],["Glace",2000,0.75],["Gasoil",450,6.00],["Sel",100,0.75],["Électricité",400,1.00],["Eau",1000,0.06]]};
+var data=null,bid=null,charge=false;
+function estTouba(){var sel=document.querySelector("select");var t=sel&&sel.selectedOptions&&sel.selectedOptions[0]?sel.selectedOptions[0].text:"";return /touba\s*boustane/i.test(t)}
+function boutons(){return [...document.querySelectorAll('nav[aria-label="Sections"] button')]}
+async function getBid(){if(bid)return bid;var bs=await api("/rest/v1/boulangeries?select=id,nom");var b=(bs||[]).find(function(x){return /touba\s*boustane/i.test(x.nom||"")});if(!b)throw new Error("Boulangerie Touba Boustane introuvable");bid=b.id;return bid}
+async function charger(){if(charge)return;charge=true;data=JSON.parse(JSON.stringify(DEFAUT));
+try{await getBid();var rows=await api("/rest/v1/donnees?select=valeur&boulangerie_id=eq."+bid+"&collection=eq.donnees_base_production");
+if(rows&&rows.length&&rows[0].valeur&&rows[0].valeur.produits)data=rows[0].valeur}catch(e){}
+var o=document.getElementById("touba-base");if(o){o.remove();rendre()}}
+function rendre(){var main=document.querySelector("main");if(!main||!data||document.getElementById("touba-base"))return;
+if(!document.getElementById("base-style")){var st=document.createElement("style");st.id="base-style";st.textContent="body.base-mode main>*:not(#touba-base){display:none!important}";document.head.appendChild(st)}
+document.body.classList.add("base-mode");
+var inp="width:110px;padding:10px 4px;border:2px solid #e8c88f;border-radius:10px;text-align:center;font-weight:800;font-size:16px;background:#fff;color:#241a12";
+var th="background:#0b3d24;color:#fff;padding:12px 8px;font-size:13px;text-transform:uppercase;text-align:center";
+var td="padding:8px;border-top:1px solid #f0dcb4;text-align:center;font-weight:800;background:#fff";
+var h='<div style="font-size:11px;letter-spacing:2px;color:#b07d1e;font-weight:900">BOULANGERIE TOUBA BOUSTANE</div><h1 style="margin:4px 0 16px;color:#a30014;font-size:27px">Données de base</h1>';
+h+='<div style="background:#fff;border:2px solid #e8c88f;border-radius:18px;overflow:hidden;margin-bottom:20px"><div style="padding:15px 18px;border-bottom:3px solid #d9a441"><h2 style="margin:0;font-size:20px">Variétés de pains</h2></div><div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;min-width:520px"><tr><th style="'+th+'">Variété</th><th style="'+th+'">Poids (grammes)</th><th style="'+th+'">Équivalent en kg (%)</th></tr>';
+data.varietes.forEach(function(v,i){h+='<tr><td style="'+td+';text-align:left;font-weight:900">'+v[0]+'</td><td style="'+td+'"><input type="number" min="0" step="any" data-v="'+i+'" data-f="1" value="'+v[1]+'" style="'+inp+'"></td><td style="'+td+'"><input type="number" min="0" step="any" data-v="'+i+'" data-f="2" value="'+v[2]+'" style="'+inp+'"></td></tr>'});
+h+='</table></div></div><div style="background:#fff;border:2px solid #e8c88f;border-radius:18px;overflow:hidden;margin-bottom:20px"><div style="padding:15px 18px;border-bottom:3px solid #d9a441"><h2 style="margin:0;font-size:20px">Produits, prix et équivalents</h2></div><div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;min-width:520px"><tr><th style="'+th+'">Produit</th><th style="'+th+'">Prix unitaire (FCFA)</th><th style="'+th+'">Équivalent par sac de farine</th></tr>';
+data.produits.forEach(function(p,i){h+='<tr><td style="'+td+';text-align:left;font-weight:900">'+p[0]+'</td><td style="'+td+'"><input type="number" min="0" step="any" data-p="'+i+'" data-f="1" value="'+p[1]+'" style="'+inp+'"></td><td style="'+td+'">'+(p[2]===null?"—":'<input type="number" min="0" step="any" data-p="'+i+'" data-f="2" value="'+p[2]+'" style="'+inp+'">')+'</td></tr>'});
+h+='</table></div></div><div id="base-msg" style="text-align:center;font-weight:900;min-height:24px;margin:10px 0"></div>'
++'<button id="base-save" style="width:100%;padding:15px;border:0;border-radius:13px;background:#a30014;color:#fff;font-weight:900;font-size:17px;cursor:pointer">Enregistrer pour Touba Boustane</button>'
++'<button id="base-reset" style="width:100%;margin-top:9px;padding:14px;border:2px solid #d9a441;border-radius:13px;background:#fff3d6;color:#7a2d12;font-weight:900;font-size:16px;cursor:pointer">Remettre les valeurs de Touba Boustane</button>';
+var div=document.createElement("section");div.id="touba-base";div.style.cssText="background:#fff8ec;color:#4a1408;font-family:system-ui,Arial;max-width:980px;margin:0 auto;padding:6px 2px 30px";
+div.innerHTML=h;main.appendChild(div);
+div.querySelectorAll("input[data-v]").forEach(function(x){x.oninput=function(){data.varietes[x.dataset.v][x.dataset.f]=Number(x.value)||0}});
+div.querySelectorAll("input[data-p]").forEach(function(x){x.oninput=function(){data.produits[x.dataset.p][x.dataset.f]=Number(x.value)||0}});
+div.querySelector("#base-reset").onclick=function(){data=JSON.parse(JSON.stringify(DEFAUT));div.remove();rendre();document.getElementById("base-msg").textContent="Valeurs de Touba Boustane remises. Appuyez Enregistrer pour garder."};
+div.querySelector("#base-save").onclick=async function(){var btn=this,msg=document.getElementById("base-msg");btn.disabled=true;btn.textContent="Enregistrement…";
+try{await getBid();await api("/rest/v1/donnees",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:JSON.stringify({id:"donnees-base-production",boulangerie_id:bid,collection:"donnees_base_production",valeur:data})});
+msg.style.color="#1d7a3a";msg.textContent="✓ Enregistré pour Touba Boustane"}catch(e){msg.style.color="#a30014";msg.textContent="Erreur : "+e.message}
+btn.disabled=false;btn.textContent="Enregistrer pour Touba Boustane"};}
+setInterval(function(){var touba=estTouba();
+boutons().forEach(function(b){if(touba&&b.innerText.trim().endsWith("Stock")){b.innerHTML=b.innerHTML.replace("Stock","Données de base");b.dataset.base="1"}else if(!touba&&b.dataset.base){b.innerHTML=b.innerHTML.replace("Données de base","Stock");delete b.dataset.base}});
+var btn=boutons().find(function(b){return b.className.includes("--gold")});var label=btn?btn.innerText.trim():"";
+if(touba&&label.endsWith("Données de base")){charger();rendre()}
+else{var o=document.getElementById("touba-base");if(o)o.remove();document.body.classList.remove("base-mode")}},800);
+})();
+</script>
 </body>
 </html>
