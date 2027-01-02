@@ -3204,11 +3204,12 @@ var varietes=null,charge=false;
 async function charger(){if(charge&&Date.now()-charge<5000)return;if(!varietes)varietes=DEF;charge=Date.now();
 try{var bs=await api("/rest/v1/boulangeries?select=id,nom");var b=(bs||[]).find(function(x){return /touba\s*boustane/i.test(x.nom||"")});
 if(b){var rows=await api("/rest/v1/donnees?select=valeur&boulangerie_id=eq."+b.id+"&collection=eq.donnees_base_production");
-if(rows&&rows.length&&rows[0].valeur&&rows[0].valeur.varietes)varietes=rows[0].valeur.varietes}}catch(e){}}
+if(rows&&rows.length&&rows[0].valeur&&rows[0].valeur.varietes)varietes=rows[0].valeur.varietes}}catch(e){}
+try{var loc=JSON.parse(localStorage.getItem("tb_donnees_base")||"null");if(loc&&loc.varietes)varietes=loc.varietes}catch(e){}}
 function annoter(){var root=document.getElementById("touba-livreurs");if(!root||!varietes)return;
 var map={"Pains 1 Kg":varietes[0],"P. Baguette":varietes[1],"Campes 100":varietes[2],"Petits pains":varietes[3]};
 root.querySelectorAll("td,th").forEach(function(c){var t=c.textContent.trim();
-if(map[t]&&!c.dataset.base){c.dataset.base="1";var v=map[t];
+var cle=map[t]?map[t][1]+"-"+map[t][2]:"";if(map[t]&&c.dataset.base!==cle){c.dataset.base=cle;var v=map[t];
 c.innerHTML=t+'<div style="font-size:11px;color:#7a2d12;font-weight:800">'+v[1]+' g · '+v[2]+' %</div>'}})}
 
 function selecteur(){var root=document.getElementById("touba-livreurs");if(!root||root.dataset.mode!=="enc"||document.getElementById("tb-var-sel"))return;
@@ -3244,6 +3245,7 @@ var base=await api("/rest/v1/donnees?select=valeur&boulangerie_id=eq."+bid+"&col
 var rows=await api("/rest/v1/donnees?select=valeur&boulangerie_id=eq."+bid+"&collection=eq.production_touba&id=eq.production-"+date);
 if(rows&&rows.length&&rows[0].valeur&&rows[0].valeur.lignes)st=rows[0].valeur.lignes;
 if(base&&base.length&&base[0].valeur&&base[0].valeur.produits){base[0].valeur.produits.forEach(function(pr,i){if(st[i]){st[i].prix=pr[1];if(pr[2]!==null)st[i].coef=pr[2]}})}
+try{var loc=JSON.parse(localStorage.getItem("tb_donnees_base")||"null");if(loc&&loc.produits)loc.produits.forEach(function(pr,i){if(st[i]){st[i].prix=pr[1];if(pr[2]!==null)st[i].coef=pr[2]}})}catch(e){}
 }catch(e){}
 if($("touba-production"))render()}
 function render(){var root=$("touba-production");if(!root)return;
@@ -3296,6 +3298,7 @@ async function getBid(){if(bid)return bid;var bs=await api("/rest/v1/boulangerie
 async function charger(){if(charge)return;charge=true;data=JSON.parse(JSON.stringify(DEFAUT));
 try{await getBid();var rows=await api("/rest/v1/donnees?select=valeur&boulangerie_id=eq."+bid+"&collection=eq.donnees_base_production");
 if(rows&&rows.length&&rows[0].valeur&&rows[0].valeur.produits)data=rows[0].valeur}catch(e){}
+try{var loc=JSON.parse(localStorage.getItem("tb_donnees_base")||"null");if(loc&&loc.produits)data=loc}catch(e){}
 var o=document.getElementById("touba-base");if(o){o.remove();rendre()}}
 function rendre(){var main=document.querySelector("main");if(!main||!data||document.getElementById("touba-base"))return;
 if(!document.getElementById("base-style")){var st=document.createElement("style");st.id="base-style";st.textContent="body.base-mode main>*:not(#touba-base){display:none!important}";document.head.appendChild(st)}
@@ -3317,6 +3320,7 @@ div.querySelectorAll("input[data-v]").forEach(function(x){x.oninput=function(){d
 div.querySelectorAll("input[data-p]").forEach(function(x){x.oninput=function(){data.produits[x.dataset.p][x.dataset.f]=Number(x.value)||0}});
 div.querySelector("#base-reset").onclick=function(){data=JSON.parse(JSON.stringify(DEFAUT));div.remove();rendre();document.getElementById("base-msg").textContent="Valeurs de Touba Boustane remises. Appuyez Enregistrer pour garder."};
 div.querySelector("#base-save").onclick=async function(){var btn=this,msg=document.getElementById("base-msg");btn.disabled=true;btn.textContent="Enregistrement…";
+localStorage.setItem("tb_donnees_base",JSON.stringify(data));
 try{await getBid();await api("/rest/v1/donnees",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:JSON.stringify({id:"donnees-base-production",boulangerie_id:bid,collection:"donnees_base_production",valeur:data})});
 msg.style.color="#1d7a3a";msg.textContent="✓ Enregistré pour Touba Boustane"}catch(e){msg.style.color="#a30014";msg.textContent="Erreur : "+e.message}
 btn.disabled=false;btn.textContent="Enregistrer pour Touba Boustane"};}
