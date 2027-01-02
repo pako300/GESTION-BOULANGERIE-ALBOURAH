@@ -3337,5 +3337,77 @@ var S=JSON.parse(localStorage.getItem("adiouma")||"null");var h={apikey:K,"Conte
 if(S)h.Authorization="Bearer "+S.access_token;var r=await fetch(U+p,Object.assign({},o,{headers:h}));var t=await r.text(),d=null;
 try{d=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((d&&(d.message||d.msg||d.error))||r.status);return d};
 </script>
+
+<script>
+(function(){
+var VAR=[["Pains 1 Kg",100],["Baguettes",100],["Campes 100",58],["Petits pains",29]];
+var prod=[[2600,500],[900,280],[330,250],[200,100]];
+var chargePour="";
+function fmt(n){return (Math.round(n*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fmt0(n){return Math.round(n).toLocaleString("fr-FR").replace(/,/g," ")}
+function equivs(){try{var loc=JSON.parse(localStorage.getItem("tb_donnees_base")||"null");
+if(loc&&loc.varietes)return loc.varietes.map(function(v){return v[2]})}catch(e){}
+return VAR.map(function(v){return v[1]})}
+function dateVal(){var d=document.getElementById("tp-date");return d?d.value:new Date().toISOString().slice(0,10)}
+function charger(){var dt=dateVal();if(chargePour===dt)return;chargePour=dt;
+try{var loc=JSON.parse(localStorage.getItem("tb_rendements_"+dt)||"null");if(loc&&loc.length===4)prod=loc}catch(e){}}
+function sacs(){var cm=document.querySelector('#touba-production input[data-i="0"][data-f="cm"]');
+var cs=document.querySelector('#touba-production input[data-i="0"][data-f="cs"]');
+return[cm?+cm.value||0:0,cs?+cs.value||0:0]}
+function rendre(){var root=document.getElementById("touba-production");if(!root)return;charger();
+var eq=equivs(),sc=sacs();
+var conv=prod.map(function(p,i){return[p[0]*eq[i]/100,p[1]*eq[i]/100]});
+var tot=[conv.reduce(function(a,c){return a+c[0]},0),conv.reduce(function(a,c){return a+c[1]},0)];
+var rend=[sc[0]>0?tot[0]/sc[0]:0,sc[1]>0?tot[1]/sc[1]:0];
+var th="background:#0b3d24;color:#fff;padding:11px 8px;font-size:13px;text-align:center;border:1px solid #14532d";
+var th2="background:#7a2d12;color:#fff;padding:10px 8px;font-size:13px;text-align:center;border:1px solid #7a2d12";
+var td="padding:8px 6px;border:1px solid #e8c88f;text-align:center;font-weight:800;color:#4a1408";
+var inp="width:92px;padding:10px 4px;border:2px solid #e8c88f;border-radius:10px;text-align:center;font-weight:800;font-size:15px;background:#fff";
+var h='<div class="ph"><span class="num">04</span><div><h2>Rendements du jour</h2><p>Production par variété, conversion en kgs et rendements automatiques</p></div></div>'
++'<div class="scroll"><table style="min-width:1180px">'
++'<tr><th style="'+th+'">Variétés de pains</th><th colspan="2" style="'+th+'">Production</th><th style="'+th+'">Equiv. En %</th><th colspan="4" style="'+th+'">Conversion totale des variétés en kgs</th><th style="'+th+'">Rendements Par variétés</th><th style="'+th+'">Matin</th><th style="'+th+'">Soir</th></tr>'
++'<tr><th style="'+th2+'"></th><th style="'+th2+'">Matin</th><th style="'+th2+'">Soir</th><th style="'+th2+'"></th><th style="'+th2+'">Matin</th><th style="'+th2+'">Soir</th><th colspan="2" style="'+th2+'">Quantités en kgs</th><th style="'+th2+'"></th><th style="'+th2+'"></th><th style="'+th2+'"></th></tr>';
+VAR.forEach(function(v,i){
+var qm=i===0?"Matin":i===1?fmt0(tot[0]):i===2?"Rendement":"Matin";
+var qs=i===0?"Soir":i===1?fmt0(tot[1]):i===2?"en kgs":"Soir";
+var rm=eq[i]>0?rend[0]/(eq[i]/100):0,rs=eq[i]>0?rend[1]/(eq[i]/100):0;
+h+='<tr><td style="'+td+';text-align:left;font-weight:900;background:#fffdf7">'+v[0]+'</td>'
++'<td style="'+td+'"><input type="number" min="0" step="any" data-r="'+i+'" data-f="0" value="'+prod[i][0]+'" style="'+inp+'"></td>'
++'<td style="'+td+'"><input type="number" min="0" step="any" data-r="'+i+'" data-f="1" value="'+prod[i][1]+'" style="'+inp+'"></td>'
++'<td style="'+td+';background:#fdf0d5">'+eq[i]+'%</td>'
++'<td style="'+td+';background:#fdf0d5">'+fmt0(conv[i][0])+'</td>'
++'<td style="'+td+';background:#fdf0d5">'+fmt0(conv[i][1])+'</td>'
++'<td style="'+td+';background:#f7e3ba;font-weight:900">'+qm+'</td>'
++'<td style="'+td+';background:#f7e3ba;font-weight:900">'+qs+'</td>'
++'<td style="'+td+';text-align:left;font-weight:900;background:#fffdf7">'+v[0]+'</td>'
++'<td style="'+td+'">'+fmt(rm)+'</td><td style="'+td+'">'+fmt(rs)+'</td></tr>'});
+h+='<tr><td style="'+td+';background:#fff3d6;text-align:left">-</td><td style="'+td+';background:#e8dcc3"></td><td style="'+td+';background:#e8dcc3"></td>'
++'<td style="'+td+';background:#fff3d6">-</td><td style="'+td+';background:#fff3d6">-</td><td style="'+td+';background:#fff3d6">-</td>'
++'<td style="'+td+';background:#fff3d6;color:#a30014;font-weight:900">'+fmt(rend[0])+'</td>'
++'<td style="'+td+';background:#fff3d6;color:#a30014;font-weight:900">'+fmt(rend[1])+'</td>'
++'<td style="'+td+';background:#fff3d6;text-align:left">-</td><td style="'+td+';background:#fff3d6">-</td><td style="'+td+';background:#fff3d6">-</td></tr>'
++'</table></div>'
++'<div style="padding:13px 18px;background:#fff3d6;font-weight:800;color:#5b4636">Sacs de farine repris du tableau 01 : Matin '+sc[0]+' • Soir '+sc[1]+' &nbsp;|&nbsp; Rendement en kgs = Quantités totales en kgs ÷ Sacs de farine</div>'
++'<div id="rd-msg" style="text-align:center;font-weight:900;min-height:24px;margin:8px 0"></div>'
++'<button id="rd-save" style="width:calc(100% - 36px);margin:0 18px 18px;background:#a30014;color:#fff;border:0;border-radius:13px;padding:15px;font-weight:900;font-size:16px;cursor:pointer">Enregistrer les rendements</button>';
+var panel=document.getElementById("tp-rendements");
+if(!panel){panel=document.createElement("div");panel.className="panel";panel.id="tp-rendements";
+var save=document.getElementById("tp-save");var wrap=root.querySelector(".wrap");
+if(save&&save.parentNode)save.parentNode.insertBefore(panel,save);else if(wrap)wrap.appendChild(panel)}
+if(panel.dataset.sig!==h){panel.innerHTML=h;panel.dataset.sig=h;
+panel.querySelectorAll("input[data-r]").forEach(function(el){el.onchange=function(){
+prod[+el.dataset.r][+el.dataset.f]=+el.value||0;
+localStorage.setItem("tb_rendements_"+dateVal(),JSON.stringify(prod));rendre()}});
+var btn=document.getElementById("rd-save");
+if(btn)btn.onclick=async function(){var msg=document.getElementById("rd-msg");btn.disabled=true;btn.textContent="Enregistrement…";
+localStorage.setItem("tb_rendements_"+dateVal(),JSON.stringify(prod));
+try{var bs=await api("/rest/v1/boulangeries?select=id,nom");var b=(bs||[]).find(function(x){return /touba\s*boustane/i.test(x.nom||"")});
+if(!b)throw new Error("Boulangerie Touba Boustane introuvable");
+await api("/rest/v1/donnees",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:JSON.stringify({id:"rendements-"+dateVal(),boulangerie_id:b.id,collection:"rendements_touba",valeur:{date:dateVal(),production:prod}})});
+msg.style.color="#1d7a3a";msg.textContent="✓ Rendements enregistrés"}catch(e){msg.style.color="#a30014";msg.textContent="Erreur : "+e.message}
+btn.disabled=false;btn.textContent="Enregistrer les rendements"}}}
+setInterval(rendre,1000);
+})();
+</script>
 </body>
 </html>
